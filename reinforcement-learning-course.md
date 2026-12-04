@@ -11,7 +11,7 @@
 | 2 | How do we learn values and improve decisions from experience? | [5. Monte Carlo and TD](#5-monte-carlo-and-temporal-difference-learning) · [6. SARSA and Q-learning](#6-learning-to-act-with-sarsa-and-q-learning) · [7. Exploration and rewards](#7-exploration-and-reward-design) · [8. Evaluation](#8-evaluating-a-reinforcement-learning-agent) |
 | 3 | How can we share experience across states or learn action probabilities directly? | [9. DQN](#9-from-q-tables-to-deep-q-networks) · [10. Policy gradients](#10-learning-a-policy-directly) · [11. Actor–critic](#11-actor-critic-methods) · [12. Assessment](#12-experimental-review-and-assessment) |
 
-[Course roadmap](#0-course-roadmap--learning-objectives) · [Method comparison](#method-comparison) · [Glossary](#glossary) · [References](#references-and-further-reading)
+[Course roadmap](#0-course-roadmap--learning-objectives) · [Mathematics in the course](#07-mathematics-in-the-course) · [Mathematical appendix](#mathematical-appendix) · [Method comparison](#method-comparison) · [Glossary](#glossary) · [References](#references-and-further-reading)
 
 # 0. Course Roadmap & Learning Objectives
 
@@ -70,7 +70,7 @@ Use a Python notebook or a script. The examples were checked with Python 3.12, N
 python -m pip install numpy==2.3.5 matplotlib==3.10.8
 ```
 
-Run all `python` blocks **in reading order in the same session**. Every environment, helper and model used by the labs is defined below. Matplotlib displays the plots. In a script, close each figure to continue. In the core labs, no external dataset or account is needed.
+Run the `python` blocks in Chapters 0–12 **in reading order in the same session**. The optional appendix checks reuse those definitions. Every environment, helper and model used by the labs is defined below. Matplotlib displays the plots. In a script, close each figure to continue. In the core labs, no external dataset or account is needed.
 
 ```python
 import sys
@@ -86,13 +86,31 @@ To restart at a later chapter, rerun the preceding Python cells. Experiment on c
 
 ## 0.6 Assessment and Group Project
 
-The individual multiple-choice assessment covers Chapters 1–11. The team project builds a comparison on Gridworld over the three days. Its checkpoints form one notebook and a short decision report. Chapter 12 gives the project brief, a suggested rubric and practice questions with explanations.
+The individual multiple-choice assessment covers the core material in Chapters 1–11. The mathematical appendix is optional study beyond the 24 hours. The team project builds a comparison on Gridworld over the three days. Its checkpoints form one notebook and a short decision report. Chapter 12 gives the project brief, a suggested rubric and practice questions with explanations.
 
 | Milestone | Evidence to keep |
 |---|---|
 | End of Day 1 | A complete task description, a hand-written policy, a planning solution and one checked decision |
 | End of Day 2 | A learned table, a diagnosis of one failure and a written evaluation protocol |
 | End of Day 3 | A frozen comparison, a trajectory that explains a result and a recommendation with limits |
+
+## 0.7 Mathematics in the Course
+
+You will use three operations repeatedly. **Average** over possible outcomes. **Compare** actions using those averages. **Update** an estimate or a parameter using new evidence. For each equation, identify the quantity on the left, the information on the right and the assumptions linking them.
+
+| Mathematical idea | Read it in plain language | First use |
+|---|---|---|
+| Expectation $\mathbb E[X]$ | Weight each possible outcome by its probability and add | Mean payoff of an arm |
+| Conditioning $\mathbb E[X\mid s,a]$ | Average over what can happen after fixing this state and action | Action value |
+| Variance $\operatorname{Var}(X)$ | Average squared distance from the mean | Noisy payouts and learning targets |
+| Maximum and argmax | $\max$ gives a value. $\arg\max$ identifies the actions attaining it. | Greedy choice |
+| Discounted sum | Count a reward $k$ steps later with weight $\gamma^k$ | Return |
+| Vector and matrix product | Compute many weighted sums at once | Bellman backups |
+| Gradient $\nabla_\theta f$ | Collect the partial derivatives of $f$ with respect to the parameters | DQN and policy updates |
+
+**What to master in class.** Read a formula aloud, carry out one numerical update, find its counterpart in Python and explain one condition under which the calculation answers the question asked.
+
+**What to study in depth.** The [mathematical appendix](#mathematical-appendix) gives proofs, counterexamples, worked checks and a reading map to Richard S. Sutton and Andrew G. Barto's *Reinforcement Learning: An Introduction*, second edition. Each chapter links to the relevant derivation. The book uses $v_\pi,q_\pi$ for true values. We write $V^\pi,Q^\pi$ for the same objects and $V,Q$ for current estimates when describing an update.
 
 ---
 
@@ -136,6 +154,10 @@ $$
 To see why, write the previous total as $nQ_n(a)$, add $r$, and divide by $n+1$. This gives the recurring pattern **old estimate + step size × (target − old estimate)**. Here the target is a single payout. Later, it will include the value of future decisions.
 
 **Worked example.** An arm paid $1,0,1$. Its estimate is $2/3$. After a zero, its new estimate is $2/3+(0-2/3)/4=1/2$. The other arms keep their estimates.
+
+### Mean and uncertainty
+
+An arm paying 1 with probability $p$ and 0 otherwise has mean $p(1)+(1-p)(0)=p$. Its variance is the mean squared deviation from $p$, namely $p(1-p)^2+(1-p)p^2=p(1-p)$. For $p=0.5$, one payout has standard deviation 0.5. A mean of 100 independent trials of that arm has standard deviation 0.05. This is why two identical estimated means can carry very different amounts of evidence.
 
 A **greedy** policy selects an action with the largest estimate. An **ε-greedy** policy acts greedily with probability $1-\epsilon$ and samples uniformly from all $k$ actions with probability $\epsilon$. Random selection can pick the greedy action too.
 
@@ -220,6 +242,8 @@ Write one sentence each for the task, the experience and the performance measure
 
 **Explain it in three sentences.** Why can the arm with the highest estimated mean be a poor choice? How does exploration help? What does exploration cost? For more depth, see [Sutton and Barto, Chapter 2](#references-and-further-reading).
 
+**Mathematical appendix.** [A · Estimates and uncertainty](#a-probability-and-returns)
+
 ---
 
 # 2. Sequential Decisions and Markov Decision Processes
@@ -261,7 +285,9 @@ An **observation** is what the agent actually receives. The fully observed labs 
 
 ## 2.3 The Decision Problem in Symbols
 
-A **Markov decision process (MDP)** describes a task through its states, possible actions and probabilistic consequences. We specify the state space $\mathcal S$, available actions $\mathcal A(s)$, a joint model $p(s',r\mid s,a)$, an initial state distribution $\rho_0$ and an objective. The model gives a probability for each possible pair of next state and reward. For any valid $(s,a)$ these probabilities sum to one. A policy $\pi(a\mid s)$ supplies a separate probability distribution over actions.
+A **Markov decision process (MDP)** describes a task through its states, possible actions and probabilistic consequences. We specify the state space $\mathcal S$, available actions $\mathcal A(s)$, a joint model $p(s',r\mid s,a)$, an initial state distribution $\rho_0$ and an objective. We use finite states and actions, finite reward outcomes and a time-independent transition law in the labs. A task deadline can be encoded in the state. The model gives a probability for each possible pair of next state and reward. For any valid $(s,a)$ these probabilities sum to one. A policy $\pi(a\mid s)$ supplies a separate probability distribution over actions. Thus $\sum_a\pi(a\mid s)=1$ at each decision state.
+
+**Two uses of the same model.** Sum the probabilities of all outcomes reaching $s'$ to obtain the transition probability $P(s'\mid s,a)$. Weight all possible rewards by their probabilities to obtain the mean reward $\bar r(s,a)$. For the gamble, $P(\text{End}\mid\text{Fork},1)=1$ and $\bar r(\text{Fork},1)=2$. The realized reward is always either 8 or −2. In Chapter 4, the arrays `P` and `R` store these transition probabilities and mean rewards.
 
 For an episode ending at time $T$, define the **return** from time $t$ as
 
@@ -365,6 +391,8 @@ The environment describes possible consequences. The policy describes how choice
 
 **Explain it in three sentences.** Give two histories that lead to the same observation. What would make their futures differ? What information would you add to the state?
 
+**Mathematical appendix.** [A · The trajectory law and finite horizons](#a-probability-and-returns)
+
 ---
 
 # 3. Value Functions and Bellman Equations
@@ -383,7 +411,7 @@ V^\pi(s)=\mathbb E_\pi[G_t\mid S_t=s],
 Q^\pi(s,a)=\mathbb E_\pi[G_t\mid S_t=s,A_t=a].
 $$
 
-For $V^\pi$, let the policy pick the first action and every later action. For $Q^\pi$, commit to the specified first action, then follow $\pi$. This latter interpretation also defines the value of an action that $\pi$ would never select.
+For $V^\pi$, let the policy pick the first action and every later action. For $Q^\pi$, commit to the specified first action, then follow $\pi$. The conditional-expectation notation assumes the conditioning event is possible. For an unvisited state or an action of zero probability, define the value by starting at $s$, forcing $a$ for the action value and then following $\pi$.
 
 The state value is a weighted average of action values,
 
@@ -431,6 +459,8 @@ flowchart TD
 ```
 
 ### Two different averages
+
+Define $V^\star(s)=\max_\pi V^\pi(s)$ and $Q^\star(s,a)=\max_\pi Q^\pi(s,a)$. For our finite discounted task, one deterministic policy can attain $V^\star$ at every state. At each state it picks any maximizing action in $Q^\star$. Several actions can tie.
 
 At a chance event, use the environment's probabilities. At an action choice, use the policy's probabilities to evaluate that policy. To compute optimal values, select the best **expected** action value at each choice,
 
@@ -518,6 +548,8 @@ Draw one action choice followed by a chance event. Label which probabilities bel
 **Mini-glossary.** A return belongs to a trajectory. A value averages possible returns. An advantage compares an action to the policy's state value. A Bellman equation states a consistency relationship between consecutive decisions.
 
 **Explain it in three sentences.** Why can a zero-reward action be the best first move? Why is the answer policy dependent? Which calculation changes when we seek optimality?
+
+**Mathematical appendix.** [B · From expectations to Bellman operators](#b-bellman-operators-and-planning)
 
 ---
 
@@ -620,6 +652,8 @@ $$
 
 On a small grid we can solve this system directly. The independent solution will help catch mistakes in the iterative planner.
 
+**Policy improvement.** If we know $Q^\pi$ exactly, choosing greedily with respect to it in every state gives a policy at least as good as $\pi$ everywhere. This is why policy iteration alternates evaluation and improvement. Using an approximate action ranking can break that guarantee.
+
 Value iteration uses the previous sweep's values,
 
 $$
@@ -682,17 +716,9 @@ assert np.all(v_star >= v_rule - 1e-8)
 
 **Interpret the policy.** Compare starting right with starting down. Both can reach Goal in three intended moves. State 1 sits beside Pit, so a random direction there can be expensive. Inspect `q_star[0]`, then repeat the calculation with `grid_model(slip=0.0)`. A different arrow at equal value can simply reflect a tie.
 
-### Going further — Why can we stop?
+### How accurate is the computed answer?
 
-For a finite discounted MDP, the Bellman optimality operator $T$ contracts the maximum absolute difference between two value vectors by a factor of at most $\gamma$. An average of differences cannot exceed the largest absolute difference, and neither can the difference of two maxima. Multiplying the continuation by $\gamma$ gives the contraction.
-
-If the **Bellman residual** is $\|TV-V\|_\infty$, then
-
-$$
-\|V-V^\star\|_\infty\leq \frac{\|TV-V\|_\infty}{1-\gamma}.
-$$
-
-This bound concerns the supplied model. A numerically accurate solution to a misspecified model can still make poor decisions in another environment.
+The code stops when no component would change by more than the tolerance in one more backup. For this finite discounted model, the maximum value error is at most the largest such change divided by $1-\gamma$. With $\gamma=0.95$ and tolerance $10^{-11}$, this gives $2\times10^{-10}$ in exact arithmetic. This is a bound on numerical planning error for the given model.
 
 ## 4.5 Practice and Check Your Understanding
 
@@ -742,6 +768,8 @@ Planning computes the consequences of choices using a model. The exact reference
 
 **Explain it in three sentences.** State what goes into a backup, what changes during a sweep and how you know the values are accurate enough.
 
+**Mathematical appendix.** [B · Contraction, stopping and policy improvement](#b-bellman-operators-and-planning)
+
 ---
 
 # 5. Monte Carlo and Temporal-Difference Learning
@@ -784,7 +812,7 @@ Here $V$ is the current estimate and $\delta_t$ is the **TD error**. Using one e
 | Monte Carlo | Sampled episode | Rewards through the end |
 | TD(0) | Sampled transition | Current value of the next state |
 
-A TD update can be made immediately and can have less sampling variance. An inaccurate continuation estimate introduces error into its target. The relative benefit depends on the task, representation and step sizes.
+A TD update can be made immediately and can have less sampling variance. With an exact continuation value, the TD target has conditional mean $V^\pi(s)$ under policy $\pi$. An inaccurate continuation estimate can shift this mean. The relative benefit depends on the task, representation and step sizes.
 
 ### Worked example — Give both methods the same experience
 
@@ -876,6 +904,8 @@ Annotate a short trajectory with a return and a one-step TD target. Write down t
 Sampling chooses a realized outcome. Bootstrapping substitutes an estimate for part of the future. TD does both. Always ask which policy supplied the experience and which policy's value is being estimated.
 
 **Explain it in three sentences.** Explain how two algorithms can observe the same transition yet move their estimates toward different numbers.
+
+**Mathematical appendix.** [C · Bias, variance and multistep returns](#c-prediction-and-multistep-returns)
 
 ---
 
@@ -1006,9 +1036,9 @@ For SARSA we sample the next action **once** before the update and then carry it
 
 The printed value evaluates the **greedy policy extracted after training**. With fixed exploration, the SARSA estimates reflect exploratory behavior during learning. Compare the actual greedy policies through `evaluate_exact`. Comparing the maximum entries of the two learned tables would mix different targets and estimation errors.
 
-### Going further — What would justify a convergence claim?
+### What does a stable table tell us?
 
-For finite discounted tabular Q-learning, the classical result requires conditions including repeated coverage of all relevant state–action pairs and suitable decreasing learning rates. For each pair a common condition is $\sum_n\alpha_n=\infty$ and $\sum_n\alpha_n^2<\infty$. Our short experiment uses a constant step size. Inspect variability and action rankings instead of inferring convergence from a single stable-looking run. [Watkins and Dayan, 1992](https://doi.org/10.1007/BF00992698)
+The classical tabular Q-learning guarantee concerns unlimited repeated sampling of each relevant state–action pair and suitably decreasing step sizes. Here the budget is finite and the step size is constant. Test the extracted policy against the planning solution and report variation over runs. Matching the planner's decisions can occur well before the table is numerically accurate.
 
 ## 6.5 Practice and Check Your Understanding
 
@@ -1041,6 +1071,8 @@ Run both methods under a fixed budget. Save visit counts and greedy actions. Sel
 ## 6.7 What You Should Remember
 
 **Explain it in three sentences.** Name the policy that generated the next action, the policy represented in the target and the policy used for final evaluation. Those three statements make a comparison of SARSA and Q-learning interpretable.
+
+**Mathematical appendix.** [D · Control targets, coverage and importance sampling](#d-off-policy-learning-and-convergence)
 
 ---
 
@@ -1128,15 +1160,9 @@ assert pairs[scores[:, 1].argmax()] == ("A", "B")
 
 A single-round enumeration suffices to expose the error. A sequential model becomes useful when earlier measurements change the value or availability of later ones. If independent repeated readings reduce noise, their marginal value may be positive. Define that value from the measurement task.
 
-### Going further — Can extra feedback preserve the objective?
+### Does extra feedback change what is optimal?
 
-Suppose you add $F_t=\gamma\Phi(S_{t+1})-\Phi(S_t)$ to each reward. Here $\Phi$ is a fixed function of state called a **potential**. Summing the discounted additions over an episode gives
-
-$$
-\sum_{t=0}^{T-1}\gamma^t F_t=-\Phi(S_0)+\gamma^T\Phi(S_T).
-$$
-
-The intermediate terms cancel. If terminal potentials are zero, the extra return is the same for all paths from a given start. The ranking of policies is preserved for a fixed start distribution. An arbitrary bonus at each step has no such cancellation and can reward prolonging the episode.
+A bonus for every step can make a loop more attractive than finishing. To check a proposed change, calculate the new return for two competing trajectories from the same start. A change that adds exactly the same total to every trajectory from that start preserves their ranking. Appendix E shows how to construct such a change.
 
 ## 7.5 Practice and Check Your Understanding
 
@@ -1171,6 +1197,8 @@ Save an episode that gave your agent poor results. State which observation would
 The training reward determines what success means to the learner. Visit counts tell you what it had a chance to discover. An independently defined outcome metric lets you test whether those discoveries serve the intended goal.
 
 **Explain it in three sentences.** Describe one failed behavior, a plausible cause and the single intervention that would test your explanation.
+
+**Mathematical appendix.** [E · Potential-based reward shaping](#e-reward-transformations-and-evaluation)
 
 ---
 
@@ -1342,6 +1370,8 @@ Name the policy being measured, the situations it encounters and the source of e
 
 **Explain it in three sentences.** What would 1,000 more episodes tell you? What would ten more training runs tell you? Which expense matches your uncertainty?
 
+**Mathematical appendix.** [E · Performance gaps and uncertainty across runs](#e-reward-transformations-and-evaluation)
+
 ---
 
 # 9. From Q-Tables to Deep Q-Networks
@@ -1357,6 +1387,8 @@ In supervised regression you chose features and a function family. We make the s
 **Learning objectives.** Explain parameter sharing, construct a DQN regression target, identify which parameters receive gradients, and test the effect of replay and target updates.
 
 ## 9.2 From One Table Entry to Shared Parameters
+
+A gradient collects one derivative per adjustable weight. For a small parameter change $\Delta\theta$, the first-order change in a prediction $f_\theta$ is approximately $(\nabla_\theta f_\theta)^\top\Delta\theta$. Following the negative loss gradient locally reduces the loss for a sufficiently small step when the gradient is nonzero. Following the positive objective gradient locally increases the objective under the same conditions.
 
 Start with a linear estimate $Q_\theta(s,a)=\theta_a^\top x(s)$. Holding a scalar target $y$ fixed, the loss is $\frac12(Q_\theta(s,a)-y)^2$. Gradient descent gives
 
@@ -1587,6 +1619,8 @@ A shared function changes many predictions together. Replay changes the samples 
 
 **Explain it in three sentences.** Trace a stored transition through the target network, the selected online output and the gradient step.
 
+**Mathematical appendix.** [F · Semi-gradients and instability](#f-function-approximation-and-stability)
+
 ---
 
 # 10. Learning a Policy Directly
@@ -1618,17 +1652,11 @@ $$
 
 This derivative tells us how to change the logit to make the recorded choice more likely. For action 1 it is positive. For action 0 it is negative. A second quantity must tell us whether making that choice more likely would be useful.
 
-## 10.3 Derive REINFORCE
+## 10.3 The REINFORCE Update
 
-We want to maximize $J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[G_0]$. Write the expectation as a sum over trajectories. The likelihood identity $\nabla p_\theta=p_\theta\nabla\log p_\theta$ gives
+We want to maximize $J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[G_0]$. Keep the policy fixed while sampling an episode. At each visited state, multiply the direction that makes the observed action more likely by the return from that point. Add these contributions and take a small ascent step.
 
-$$
-\nabla_\theta J=\mathbb E\left[G_0\nabla_\theta\log p_\theta(\tau)\right].
-$$
-
-Assume the environment dynamics, rewards and start distribution do not depend directly on $\theta$. A trajectory probability is a product of the initial probability, action probabilities and environment probabilities. Its log derivative therefore sums the derivatives of the action log probabilities.
-
-For the decision at time $t$, past rewards are already known. Conditional on the history, the average log-probability gradient of the next action is zero. The contribution of past rewards therefore vanishes in expectation. Keeping only the reward-to-go yields the episodic estimator
+In our finite game, the environment and start distribution are independent of the policy parameters. The following random vector has mean $\nabla_\theta J$ when the trajectory is drawn from the current differentiable policy,
 
 $$
 \hat g=\sum_{t=0}^{T-1}\gamma^t
@@ -1650,18 +1678,13 @@ Waiting and taking three both become more likely. Now suppose the player gambled
 
 ## 10.4 Reduce Variance With a Baseline
 
-Subtract a quantity $b(s)$ from the return at state $s$. Holding the baseline fixed in the actor update, the expected contribution of this subtraction is zero,
-
-$$
-\sum_a\pi_\theta(a\mid s)\,b(s)\nabla_\theta\log\pi_\theta(a\mid s)
-=b(s)\nabla_\theta\sum_a\pi_\theta(a\mid s)=0.
-$$
+Subtract a reference $b(s)$ from the observed return at state $s$. The actor now uses the signal $G_t-b(S_t)$. For our binary policy the score $A_t-p_s$ averages to zero at state $s$. The score multiplied by a fixed number $b(s)$ also averages to zero. Subtracting this reference therefore preserves the mean update.
 
 An action-independent baseline can reduce variance. A common choice estimates the state's usual return. It gives the update a relative interpretation. The same positive payoff can be disappointing in a valuable state and encouraging in a difficult one.
 
 > **Stop and think.** The player gambles and receives −2. What happens if the baseline is set equal to the observed return on every step?
 >
-> **Answer.** Every difference becomes zero. A useful baseline is available independently of the sampled action and its current outcome. In our code, read the old estimate before using the episode to update it.
+> **Answer.** Every difference becomes zero. Use a state baseline fixed before the current action is sampled. In our code, read the old estimate before using the episode to update it.
 
 ## 10.5 Guided Lab — Check the Gradient Before Training
 
@@ -1799,6 +1822,8 @@ Keep one exact gradient check from the game. In your project notes, explain the 
 REINFORCE increases or decreases action probabilities using observed returns. Its gradient estimate can be noisy. A state baseline can center the signal while preserving the expected gradient. The next chapter asks what happens when we also use a value estimate for the future.
 
 **Explain it in three sentences.** Explain why a gradient can be estimated without differentiating the environment. What is random? What does the baseline change?
+
+**Mathematical appendix.** [G · Policy gradient theorem and baselines](#g-policy-gradients-and-baselines)
 
 ---
 
@@ -1960,6 +1985,8 @@ The critic estimates the consequences of following the current policy. The actor
 
 **Explain it in three sentences.** Why can one sampled TD error have the opposite sign to the true advantage? What error would remain even with an exact critic?
 
+**Mathematical appendix.** [H · Critic error and actor bias](#h-actor-critic-and-policy-updates)
+
 ---
 
 # 12. Experimental Review and Assessment
@@ -2068,6 +2095,8 @@ The nominal test episodes show no Pit visits for the planner. The task model sti
 A team extended the distinct-zone reward from Chapter 7 to a multi-round survey and reports high training scores on sunny days. For an evaluation, freeze the learned policy and compare it to a fixed split of the zones. Reserve both ordinary days and days with less reliable observations. Measure the age of the oldest reading on the map, the average age and the number of duplicate requests.
 
 **Discussion.** Suppose the average improves while the oldest zone goes unmeasured for longer. Which objective did the study establish? What requirement on the oldest reading would change your recommendation? The answer depends on the survey's use of the map. One summary statistic cannot settle that trade-off.
+
+**Mathematical appendix.** [E · From local action gaps to the full policy gap](#e-reward-transformations-and-evaluation)
 
 ## 12.4 Suggested Project Rubric
 
@@ -2224,13 +2253,802 @@ The targets below assume a nonterminal next state. At termination, the continuat
 | TD error $\delta_t$ | Difference between a bootstrapped target and the current estimate |
 | Termination and truncation | An ending defined by the task and an external stop in collection |
 
+# Mathematical Appendix
+
+## How to Use the Appendix
+
+Each section starts from a question raised in a lab. Work through the derivation, check it on the game or grid, then try the short problem before revealing the answer. The numerical checks use definitions from the core course. They can be run independently of other appendix sections.
+
+### Reading map
+
+Section numbers in the last column refer to [Sutton and Barto, *Reinforcement Learning: An Introduction*, second edition (2018)](https://mitpress.mit.edu/9780262039246/reinforcement-learning/). The derivations and numerical checks below use this course's notation and environments. Additional sources are linked where a result extends beyond those sections.
+
+| Appendix | Main question | Course chapters | Related book sections |
+|---|---|---|---|
+| [A. Probability and returns](#a-probability-and-returns) | What randomness are we averaging over? | 1–3 | 2.2, 2.4–2.5, 3.1, 3.3–3.5 |
+| [B. Bellman operators and planning](#b-bellman-operators-and-planning) | Why does planning converge and when can we stop? | 3–4 | 3.5–3.6, 4.1–4.4, 4.6 |
+| [C. Prediction and multistep returns](#c-prediction-and-multistep-returns) | How does estimation error enter a TD target? | 5, 11 | 5.1, 6.1–6.3, 7.1, 12.1–12.2 |
+| [D. Off-policy learning and convergence](#d-off-policy-learning-and-convergence) | When can one policy supply experience for another? | 5–6 | 5.5–5.6, 6.4–6.6 |
+| [E. Reward transformations and evaluation](#e-reward-transformations-and-evaluation) | How do individual choices affect a whole-policy score? | 7–8, 12 | 3.2–3.6, 4.2 for the underlying value identities |
+| [F. Function approximation and stability](#f-function-approximation-and-stability) | What gradient does DQN actually compute? | 9 | 6.7, 9.3–9.4, 11.1–11.3 |
+| [G. Policy gradients and baselines](#g-policy-gradients-and-baselines) | Why can we optimize a policy without differentiating the environment? | 10 | 13.1–13.4 |
+| [H. Actor–critic and policy updates](#h-actor-critic-and-policy-updates) | Which critic errors affect the actor? | 11 | 13.4–13.5 |
+
+### Conventions and scope
+
+Use finite sets of states and available actions, bounded rewards and a Markov policy. For matrix proofs we use stationary dynamics and $0\leq\gamma<1$. A terminal state is absorbing with zero later rewards and zero continuation value. For sums over actions there, use a single dummy action. Extending an episode this way leaves its return unchanged.
+
+The two-step game also admits finite-horizon arguments at $\gamma=1$. For those arguments use time-indexed values or augment the state with remaining time. Average-reward continuing tasks require a different objective and different arguments.
+
+Vectors of values and initial probabilities are columns. $P_\pi(s,j)$ is a row-stochastic matrix entry. The initial mean value is $\rho_0^\top V^\pi$. Write $u\leq v$ for a componentwise inequality and $\|v\|_\infty=\max_s\lvert v(s)\rvert$ for the largest absolute component.
+
+## A. Probability and Returns
+
+[Back to interaction](#1-learning-through-interaction) · [Back to MDPs](#2-sequential-decisions-and-markov-decision-processes)
+
+### A.1 How much evidence is in a bandit estimate?
+
+Fix an arm and a sample count $n$ in advance. Suppose $X_1,\ldots,X_n$ are independent payouts from that arm with common mean $\mu$ and finite variance $\sigma^2$. For the sample mean $\bar X_n$,
+
+$$
+\mathbb E[\bar X_n]=\mu,\qquad
+\operatorname{Var}(\bar X_n)
+=\frac{1}{n^2}\sum_{i=1}^n\operatorname{Var}(X_i)
+=\frac{\sigma^2}{n}.
+$$
+
+Linearity of expectation gives the first identity. Independence makes the covariance terms disappear in the second. The standard deviation drops as $1/\sqrt n$. Halving it requires four times as many observations.
+
+An adaptive sampling policy determines how often to play an arm using previous rewards. Conditioning on a final visit count can select unusually lucky or unlucky histories. For example, stop sampling a fair arm immediately after a first win and otherwise sample it twice. Conditional on exactly one sample, the mean is always 1. In this experiment the unconditional expected sample mean is $0.5(1)+0.5(0.25)=0.625$. The fixed-count argument does not apply to this stopping rule.
+
+### A.2 What does a constant step size remember?
+
+Unroll $Q_n=(1-\alpha)Q_{n-1}+\alpha X_n$ with $0<\alpha<1$,
+
+$$
+Q_n=(1-\alpha)^nQ_0+
+\sum_{i=1}^n\alpha(1-\alpha)^{n-i}X_i.
+$$
+
+Each earlier observation loses a fraction $\alpha$ of its weight on every update. For a deterministic initial estimate and independent stationary payouts, sum the squared observation weights to obtain
+
+$$
+\operatorname{Var}(Q_n)
+=\frac{\alpha\sigma^2}{2-\alpha}
+\bigl[1-(1-\alpha)^{2n}\bigr].
+$$
+
+The initial bias decays, while the variance approaches $\alpha\sigma^2/(2-\alpha)$. This explains why a constant step size can track a changing process and keep fluctuating in a stationary one. This calculation concerns independent payouts. TD targets share learned estimates and need their own analysis.
+
+### A.3 From the joint model to a trajectory
+
+For discrete rewards define
+
+$$
+P(j\mid s,a)=\sum_r p(j,r\mid s,a),
+\qquad
+\bar r(s,a)=\sum_{j,r}r\,p(j,r\mid s,a).
+$$
+
+For a trajectory $\tau=(s_0,a_0,r_1,s_1,\ldots,a_{T-1},r_T,s_T)$ that ends under the task's stopping rule, apply the probability chain rule and the Markov property,
+
+$$
+p_\pi(\tau)=\rho_0(s_0)
+\prod_{t=0}^{T-1}\pi(a_t\mid s_t)\,p(s_{t+1},r_{t+1}\mid s_t,a_t).
+$$
+
+The distinction between the two factors matters. A change of policy alters which transitions are observed. The environment still has the same conditional law for a fixed $(s,a)$.
+
+**Check on the game.** Under the uniform policy, the chance of waiting, gambling and winning is $(1/2)(1/2)(0.4)=0.10$. The four possible episode probabilities are $0.50,0.25,0.10,0.15$. Multiplying by returns $2,2.7,7.2,-1.8$ and summing gives 2.125. Chapter 3 obtained the same number by averaging locally at each state.
+
+### A.4 Why can the averages be nested?
+
+The **law of total expectation** says $\mathbb E[X]=\mathbb E[\mathbb E[X\mid Y]]$. For discrete outcomes, multiply each conditional mean by the probability of its group $Y=y$. Since $P(x\mid y)P(y)=P(x,y)$, summing over groups counts each joint outcome with its correct probability.
+
+Starting at $s$ and fixing $a$, group returns by next state and reward. The expected future return within each group is $V^\pi(j)$ by the Markov property. This gives
+
+$$
+Q^\pi(s,a)=\bar r(s,a)+\gamma\sum_j P(j\mid s,a)V^\pi(j).
+$$
+
+No independence of reward and destination is required. Their dependence matters for other quantities such as the variance of the return.
+
+### A.5 A hard deadline
+
+With $h$ decisions left, define $V^\star_0(s)=0$ and work backwards,
+
+$$
+V^\star_h(s)=\max_{a\in\mathcal A(s)}
+\left[\bar r(s,a)+\gamma\sum_jP(j\mid s,a)V^\star_{h-1}(j)\right].
+$$
+
+This recursion also works for $\gamma=1$ and a finite horizon. The zero boundary assumes any final payoff is included in the last transition reward.
+
+**Check A.** The player is at Start with one move left. Any unused opportunity expires. How does the maximizing action change with two moves left and $\gamma=0.9$?
+
+<details>
+<summary>Solution</summary>
+
+One move gives $\max(2,0)=2$ and cash out wins. Two moves give $\max(2,0.9\times3)=2.7$ and wait wins. “Start” alone cannot distinguish these two problems. The pair of location and remaining time can.
+
+</details>
+
+## B. Bellman Operators and Planning
+
+[Back to values](#3-value-functions-and-bellman-equations) · [Back to planning](#4-planning-with-a-known-model)
+
+### B.1 Operators and fixed points
+
+An **operator** maps a whole candidate value vector to another vector. For a stationary stochastic policy,
+
+$$
+P_\pi(s,j)=\sum_a\pi(a\mid s)P(j\mid s,a),\qquad
+r_\pi(s)=\sum_a\pi(a\mid s)\bar r(s,a).
+$$
+
+Define the policy operator $T_\pi$ and the optimality operator $T_\star$ by
+
+$$
+T_\pi v=r_\pi+\gamma P_\pi v,
+\qquad
+(T_\star v)(s)=\max_a\left[\bar r(s,a)+\gamma\sum_jP(j\mid s,a)v(j)\right].
+$$
+
+A **fixed point** is unchanged by an application of the operator. The Bellman equations say $V^\pi=T_\pi V^\pi$ and $V^\star=T_\star V^\star$. The first is a linear system after rearrangement. The maximum in the second makes it nonlinear.
+
+### B.2 The discounted contraction argument
+
+Consider arbitrary finite vectors $u,v$ and write $D=\|u-v\|_\infty$. For each state and action,
+
+$$
+\left|\gamma\sum_jP(j\mid s,a)(u(j)-v(j))\right|
+\leq\gamma\sum_jP(j\mid s,a)D=\gamma D.
+$$
+
+Averaging over actions preserves this bound. Maximizing does too, because $\lvert\max_a x_a-\max_a y_a\rvert\leq\max_a\lvert x_a-y_a\rvert$. To see the latter, take a maximizing index of $x$ and compare both vectors at that index. Exchange $x$ and $y$ for the reverse inequality.
+
+Thus for either operator $T$,
+
+$$
+\|Tu-Tv\|_\infty\leq\gamma\|u-v\|_\infty.
+$$
+
+For $\gamma<1$ the successive differences in $v_{k+1}=Tv_k$ are bounded by $\gamma^k\|v_1-v_0\|_\infty$. Their tail sum tends to zero, so the sequence converges in finite-dimensional Euclidean space. By continuity its limit is a fixed point. Two distinct fixed points would have a positive distance at most $\gamma$ times that same distance, an impossibility.
+
+For $T_\pi$ the limit is $V^\pi$. For $T_\star$, let the limit be $u$ and choose a policy greedy in the backup of $u$. Then $T_\pi u=T_\star u=u$, hence $u=V^\pi$. For any other stationary policy $\mu$, $T_\mu u\leq u$. Applying $T_\mu$ repeatedly preserves the inequality since its probabilities are nonnegative. Its limit $V^\mu$ is at most $u$. This establishes optimality among stationary Markov policies.
+
+**Could a policy with memory do better?** At each decision, $u(s)$ bounds the expected one-step reward plus $\gamma u(S_{t+1})$ for every action. Condition on the full history before the choice and apply the bound repeatedly. For any history-dependent policy starting at $s$,
+
+$$
+u(s)\geq\mathbb E\left[\sum_{t=0}^{h-1}\gamma^tR_{t+1}+\gamma^h u(S_h)\mid S_0=s\right].
+$$
+
+As $h$ grows, the last term vanishes because $u$ is bounded and $\gamma<1$. The finite reward sums converge to the discounted return with a uniformly bounded tail. Thus the stationary greedy solution also bounds the expected return of any policy using past history in this fully observed MDP.
+
+### B.3 A stopping certificate
+
+Let $v_T$ denote the fixed point and $\eta=\|Tv-v\|_\infty$ the Bellman residual. By the triangle inequality and contraction,
+
+$$
+\|v-v_T\|_\infty
+\leq\|v-Tv\|_\infty+\|Tv-Tv_T\|_\infty
+\leq\eta+\gamma\|v-v_T\|_\infty.
+$$
+
+Rearranging gives $\|v-v_T\|_\infty\leq\eta/(1-\gamma)$. The code returns the **old** vector whose residual has just been measured. A small residual at a discount close to one can still permit an appreciable value error.
+
+For an approximate vector with $\|v-V^\star\|_\infty\leq e$, each one-step action backup differs from $Q^\star$ by at most $\gamma e$. If the largest computed action backup exceeds the runner-up by more than $2\gamma e$, no allowed error can reverse their ordering.
+
+```python
+v_approx, q_approx, _ = value_iteration(P, R, tolerance=1e-4)
+residual = np.max(np.abs(q_approx.max(axis=1) - v_approx))
+bound = residual / (1 - GAMMA)
+reference = evaluate_exact(planner, P, R)
+ordered = np.sort(q_approx[LIVE], axis=1)
+gaps = ordered[:, -1] - ordered[:, -2]
+certified = gaps > 2 * GAMMA * bound
+print("Max error and bound", np.max(np.abs(v_approx - reference)), bound)
+print("Certified states", LIVE[certified])
+assert np.max(np.abs(v_approx - reference)) <= bound + 1e-10
+assert np.all(q_approx[LIVE[certified]].argmax(axis=1) == planner[LIVE[certified]])
+```
+
+The check compares two numerical procedures. The derivation supplies the theoretical certificate in exact arithmetic. It concerns the given transition and reward model.
+
+### B.4 Policy improvement
+
+Suppose a proposed policy $\pi'$ satisfies, in every state,
+
+$$
+\sum_a\pi'(a\mid s)Q^\pi(s,a)\geq V^\pi(s).
+$$
+
+That condition is $T_{\pi'}V^\pi\geq V^\pi$. Monotonicity and repeated backups yield
+
+$$
+V^\pi\leq T_{\pi'}V^\pi\leq (T_{\pi'})^2 V^\pi\leq\cdots
+\longrightarrow V^{\pi'}.
+$$
+
+A maximizing action always meets the condition because the maximum is at least the old weighted average. With exact evaluation and a tie rule that retains a current maximizing action, each change in deterministic policy iteration improves a value somewhere. There are finitely many deterministic policies, so the process stabilizes at a policy satisfying the optimality equation. Interleaving partial evaluation and improvement more generally is **generalized policy iteration**.
+
+**Check B.** At $\gamma=0.9$ a candidate's residual is 0.002. The top two action backups at one state differ by 0.03. Is the ranking certified? What if the gap is 0.05?
+
+<details>
+<summary>Solution</summary>
+
+The value error bound is $0.002/0.1=0.02$. The possible change in the gap is at most $2(0.9)(0.02)=0.036$. The 0.03 gap is inconclusive. The 0.05 gap certifies the choice. At $\gamma=1$ the contraction proof gives no such bound. Finite-horizon backward induction in A.5 still applies.
+
+</details>
+
+## C. Prediction and Multistep Returns
+
+[Back to MC and TD](#5-monte-carlo-and-temporal-difference-learning)
+
+### C.1 What is biased in a TD target?
+
+Freeze an estimate $v$, fix a policy $\pi$ and collect a fresh transition following that policy. Suppose $v$ is zero on terminal states. Set $e=v-V^\pi$ and $Y_t=R_{t+1}+\gamma v(S_{t+1})$. Then
+
+$$
+\mathbb E_\pi[Y_t\mid S_t=s]-V^\pi(s)
+=(T_\pi v-T_\pi V^\pi)(s)=\gamma(P_\pi e)(s).
+$$
+
+The current state's prediction error is absent from this **target bias**. It appears in the expected **TD error**,
+
+$$
+\mathbb E_\pi[Y_t-v(s)\mid S_t=s]=\gamma(P_\pi e)(s)-e(s).
+$$
+
+A full on-policy return has conditional mean $V^\pi(s)$ by definition. This statement concerns a return drawn from a given state under a fixed policy. Repeated returns from one episode may be dependent. For first-visit MC, independently generated episodes that reach a given state provide independent continuations under the Markov assumptions.
+
+### C.2 When does bootstrapping reduce variance?
+
+Condition on $S_t=s$ throughout. Let $Z=(A_t,R_{t+1},S_{t+1})$. With the **exact** critic, $R_{t+1}+\gamma V^\pi(S_{t+1})$ equals $\mathbb E[G_t\mid Z,S_t=s]$. The law of total variance gives
+
+$$
+\operatorname{Var}(G_t\mid s)
+=\operatorname{Var}\bigl(\mathbb E[G_t\mid Z,s]\mid s\bigr)
++\mathbb E\bigl[\operatorname{Var}(G_t\mid Z,s)\mid s\bigr].
+$$
+
+The second term is nonnegative. The first is the variance of the exact one-step target. Replacing the exact critic by an arbitrary approximation changes that first term and can introduce bias. This result compares targets with a fixed policy and exact values.
+
+**Numerical check.** At Start with uniform play, the exact one-step target is 2 or 2.25, each with probability 0.5. Its variance is $0.125^2=0.015625$. At Fork the reward variance under uniform play is $0.5(3^2)+0.2(8^2)+0.3(-2)^2-2.5^2=12.25$. Consequently the full Start return has variance $0.015625+0.5(0.9^2)(12.25)=4.976875$. The extra variance comes from the second turn.
+
+### C.3 From one step to the full return
+
+With a fixed estimate $v$ and an episode ending at $T$, take $m=\min(n,T-t)$ for a positive integer $n$. Define
+
+$$
+G_t^{(n)}=\sum_{k=0}^{m-1}\gamma^kR_{t+k+1}+\gamma^m v(S_{t+m}).
+$$
+
+The last term is zero at a true ending. A technical cutoff before the ending leaves an estimated continuation at the last available state. On the absorbing extension with $v=0$ at End, the conditional expected $n$-step target is $(T_\pi^n v)(s)$. Subtract $V^\pi$ and apply the contraction result $n$ times,
+
+$$
+\left\|T_\pi^n v-V^\pi\right\|_\infty
+\leq\gamma^n\left\|v-V^\pi\right\|_\infty.
+$$
+
+Longer targets reduce this worst-case contribution of the current value error while requiring more observed rewards. The inequality alone gives no ranking of the variances of learned estimators.
+
+### C.4 Connect the forward and backward views
+
+Define $\delta_k=R_{k+1}+\gamma v(S_{k+1})-v(S_k)$ using **one frozen value function** throughout. Expand the weighted sum and cancel adjacent value terms,
+
+$$
+G_t^{(n)}-v(S_t)=\sum_{j=0}^{m-1}\gamma^j\delta_{t+j}.
+$$
+
+For a complete episode, write $N=T-t$ and $0\leq\lambda\leq1$. The **λ-return** mixes targets of different lengths,
+
+$$
+G_t^\lambda=(1-\lambda)\sum_{n=1}^{N-1}\lambda^{n-1}G_t^{(n)}
++\lambda^{N-1}G_t.
+$$
+
+For $N=1$ the target is $G_t$. For $N>1$, the weights sum to one by the finite geometric series. A TD error $j$ steps ahead appears in all returns extending at least $j+1$ steps. Those weights sum to $\lambda^j$. Hence
+
+$$
+G_t^\lambda-v(S_t)=\sum_{j=0}^{N-1}(\gamma\lambda)^j\delta_{t+j}.
+$$
+
+A backward implementation can remember earlier visited states with an **eligibility trace** $z_t(s)=\gamma\lambda z_{t-1}(s)+\mathbf1\{S_t=s\}$, starting at zero. At each time allocate $\alpha\delta_t z_t(s)$ to each state. With frozen estimates and a common step size, summing these increments reproduces the sum of forward-view updates. If parameters change between steps, the cancellation above needs additional care. Sutton and Barto discuss the online case in Sections 12.4–12.5.
+
+**Check C.** For the Chapter 5 episode that waits and takes three, let $v(\text{Start})=1$, $v(\text{Fork})=2$, $\gamma=0.9$ and $\lambda=0.4$. Compute the Start target in both views.
+
+<details>
+<summary>Solution</summary>
+
+The one-step target is 1.8. The full return is 2.7. Their weighted mean is $0.6(1.8)+0.4(2.7)=2.16$. The two TD errors are 0.8 and 1. Add $0.8+0.9(0.4)(1)$ to the old estimate 1 to obtain 2.16. At $\lambda=0$ only the first error contributes. At $\lambda=1$ the complete return is recovered.
+
+</details>
+
+## D. Off-Policy Learning and Convergence
+
+[Back to control](#6-learning-to-act-with-sarsa-and-q-learning)
+
+### D.1 What expectation does each algorithm sample?
+
+For a fixed candidate action-value table $q$, let $b$ be the behavior policy and $\pi$ a target policy. Conditional on a given pair $(s,a)$, the expected one-step policy backup is
+
+$$
+(\mathcal T_\pi q)(s,a)=\bar r(s,a)+\gamma
+\sum_jP(j\mid s,a)\sum_c\pi(c\mid j)q(j,c).
+$$
+
+For SARSA with a next action drawn from $b$, the sampled target has conditional mean $(\mathcal T_b q)(s,a)$. Expected SARSA can sum over next actions using $\pi$ explicitly. With a greedy target, the inner sum reduces to $\max_c q(j,c)$. Set the continuation to zero at termination, as in the core lab. This gives the **action-value optimality operator** $\mathcal T_\star$.
+
+The one-step Q-learning target $r+\gamma\max_c q(j,c)$ uses a realized environment outcome and computes its own greedy continuation. The conditional law of $(r,j)$ for a given $(s,a)$ is common to the two policies. No next behavior action enters the formula. For complete returns, behavior actions throughout the continuation matter.
+
+### D.2 Where does the convergence theorem apply?
+
+Let $Q_t$ be the table just before transition $t$. Conditional on the past and on the chosen pair, the Q-learning target equals the optimality backup **in expectation**. The update can be written for that pair as
+
+$$
+Q_{t+1}(s,a)=Q_t(s,a)+\alpha_t(s,a)
+\bigl[(\mathcal T_\star Q_t)(s,a)-Q_t(s,a)+M_{t+1}\bigr],
+$$
+
+where $M_{t+1}$ is sampled target minus conditional mean. It has conditional mean zero. Other entries are unchanged. The expected operator contracts as in B.2. Controlling the accumulated sampling noise requires additional assumptions.
+
+**Classical tabular result.** For a finite stationary discounted MDP with bounded rewards, correct conditional sampling, finite initial entries and infinitely many updates of every available nonterminal state–action pair, use step sizes in $(0,1]$ chosen before observing the outcome. On the successive visits to **each pair**, require almost surely
+
+$$
+\sum_{n=1}^\infty\alpha_n=\infty,\qquad
+\sum_{n=1}^\infty\alpha_n^2<\infty.
+$$
+
+Under these conditions tabular Q-learning converges to $Q^\star$ almost surely. This is a stochastic approximation theorem. The contraction argument identifies the fixed point and is only one ingredient in its proof. [Watkins and Dayan, 1992](https://doi.org/10.1007/BF00992698)
+
+The schedule $\alpha_n=1/n$ satisfies both requirements. If a particular action is visited only at global times $2^n$, a global rate $1/t$ gives those visits a finite total weight $\sum_n2^{-n}$. This is why the conditions are stated per pair. A fixed positive rate violates the squared-sum condition. In SARSA, greedy optimality also involves how behavior changes. **Greedy in the limit with infinite exploration** combines persistent coverage with a vanishing probability of nongreedy play.
+
+### D.3 Reweighting complete episodes
+
+We want $J(\pi)$ but episodes were collected with $b$. Use the same start distribution, transitions and task endings. Assume complete episodes of bounded length and **coverage**. Whenever $\pi$ gives positive probability to an action on a reachable target trajectory, $b$ must also give it positive probability.
+
+By A.3 the environment factors cancel in the likelihood ratio,
+
+$$
+W(\tau)=\frac{p_\pi(\tau)}{p_b(\tau)}
+=\prod_{t=0}^{T-1}\frac{\pi(A_t\mid S_t)}{b(A_t\mid S_t)}.
+$$
+
+For a behavior trajectory impossible under the target, its weight is zero. Summing over the behavior distribution yields
+
+$$
+\mathbb E_b[W G_0]=\sum_\tau p_b(\tau)W(\tau)G_0(\tau)=J(\pi).
+$$
+
+**Ordinary importance sampling** takes the mean of the weighted returns. **Weighted importance sampling** divides their sum by the sum of the weights. This ratio is generally biased in finite samples and undefined when every weight is zero. Large products can make a few trajectories dominate either estimate.
+
+### D.4 Exact example
+
+The behavior policy is uniform in the game. The target always waits and takes three. Only that episode has nonzero weight, $(1/0.5)^2=4$. It appears with probability 0.25 and has return 2.7. One ordinary estimate is therefore either 10.8 or 0. Its mean is 2.7 and its variance is 21.87. With $n$ independent episodes, the probability of never seeing the required path is $0.75^n$.
+
+```python
+def path_weight(episode, target, behavior):
+    weight = 1.0
+    for state, action, reward, next_state in episode:
+        weight *= target[state, action] / behavior[state, action]
+    return weight
+
+weighted_mean = 0.0
+weighted_second_moment = 0.0
+for probability, episode in paths:
+    weight = path_weight(episode, improved_game, uniform_game)
+    gain = returns_to_go([row[2] for row in episode], GAME_DISCOUNT)[0]
+    weighted_mean += probability * weight * gain
+    weighted_second_moment += probability * (weight * gain)**2
+assert np.isclose(weighted_mean, 2.7)
+assert np.isclose(weighted_second_moment - weighted_mean**2, 21.87)
+```
+
+**Check D.** Suppose the behavior policy always cashes out. Can importance sampling establish the value of waiting from these episodes alone?
+
+<details>
+<summary>Solution</summary>
+
+Coverage fails. Every observed trajectory stops immediately. Many different payoffs at Fork produce exactly these data. You need further information, such as observations from a different policy or a known model.
+
+</details>
+
+## E. Reward Transformations and Evaluation
+
+[Back to reward design](#7-exploration-and-reward-design) · [Back to evaluation](#8-evaluating-a-reinforcement-learning-agent) · [Back to the project](#12-experimental-review-and-assessment)
+
+### E.1 Which reward changes preserve action rankings?
+
+Choose a bounded function $\Phi(s)$ called a **potential**. Add $F_t=\gamma\Phi(S_{t+1})-\Phi(S_t)$ to each reward, using the objective's discount. The change to the discounted return in a complete episode is
+
+$$
+\sum_{t=0}^{T-1}\gamma^t F_t
+=-\Phi(S_0)+\gamma^T\Phi(S_T).
+$$
+
+All intermediate terms cancel. Setting terminal potentials to zero makes the difference $-\Phi(S_0)$. On an infinite discounted trajectory, boundedness makes the final term tend to zero. In either case $Q^\pi_{\mathrm{new}}(s,a)=Q^\pi_{\mathrm{old}}(s,a)-\Phi(s)$, so action rankings at a given state are preserved. The learning dynamics can still change. [Ng, Harada and Russell, 1999](https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf)
+
+**Boundary check.** A common nonzero terminal potential can affect rankings for stopped episodes of different lengths because $\gamma^T$ differs. At an external cutoff, the shaped continuation value must also be used if the original task continues.
+
+**Worked example.** Let the potentials at Start, Fork and End be $1,2,0$. Waiting and taking three then pays $0+0.9(2)-1=0.8$ followed by $3-2=1$. Its shaped return is $0.8+0.9(1)=1.7$. Cashing out pays $2-1=1$. The original return difference between the longer plan and cashing out was $2.7-2=0.7$, identical to $1.7-1$.
+
+### E.2 Why can a rarely visited mistake matter?
+
+Fix the MDP and define the **discounted visit count** under policy $\pi$,
+
+$$
+m_\pi(s)=\sum_{t=0}^\infty\gamma^t\Pr_\pi(S_t=s).
+$$
+
+Its sum over states, including absorbing states, is $1/(1-\gamma)$. The normalized distribution is $d_\pi=(1-\gamma)m_\pi$. Iterating the transition matrix gives
+
+$$
+m_\pi^\top=\rho_0^\top\sum_{t=0}^\infty(\gamma P_\pi)^t
+=\rho_0^\top(I-\gamma P_\pi)^{-1}.
+$$
+
+The geometric matrix series converges because the row sums of $(\gamma P_\pi)^t$ are $\gamma^t$. To see how two policies differ, define the expected advantage of a candidate $\pi$ relative to a reference $\mu$,
+
+$$
+a(s)=\sum_c\pi(c\mid s)A^\mu(s,c)=(T_\pi V^\mu)(s)-V^\mu(s).
+$$
+
+Use $V^\pi=T_\pi V^\pi$ and add and subtract $T_\pi V^\mu$. With $\Delta=V^\pi-V^\mu$ this gives $\Delta=a+\gamma P_\pi\Delta$. Solve the system and average over starts,
+
+$$
+J(\pi)-J(\mu)=m_\pi^\top a
+=\frac{1}{1-\gamma}\sum_s d_\pi(s)\sum_c\pi(c\mid s)A^\mu(s,c).
+$$
+
+This is the **performance difference identity**. A policy optimization application appears in [Schulman et al., 2015, Section 2](https://proceedings.mlr.press/v37/schulman15.html). The visits are those of the candidate. The advantages are measured relative to the reference. For a deterministic candidate and an optimal reference the loss is
+
+$$
+J^\star-J(\pi)=\sum_s m_\pi(s)\bigl[V^\star(s)-Q^\star(s,\pi(s))\bigr].
+$$
+
+### E.3 Attribute the grid's performance gap
+
+Use the fixed top-row rule as the candidate. Each state's contribution is its local error multiplied by its expected discounted number of visits. The fixed rule and planner differ at the start. A player can return there after a slip, so the start decision can matter more than once.
+
+```python
+def grid_gap_by_state(policy, transitions, rewards):
+    states = np.arange(len(policy))
+    chosen_p = transitions[states, policy]
+    initial = np.eye(len(policy))[0]
+    visits = np.linalg.solve(np.eye(len(policy)) - GAMMA * chosen_p.T, initial)
+    optimal_v, optimal_q, _ = value_iteration(transitions, rewards)
+    local_loss = optimal_v - optimal_q[states, policy]
+    contributions = visits * local_loss
+    actual_v = evaluate_exact(policy, transitions, rewards)
+    assert np.isclose(visits.sum(), 1 / (1 - GAMMA))
+    assert np.isclose(contributions.sum(), optimal_v[0] - actual_v[0], atol=1e-8)
+    return visits, local_loss, contributions
+
+mass, local, total = grid_gap_by_state(baseline, P, R)
+for state in LIVE:
+    print(state, "visits", round(mass[state], 3), "local gap",
+          round(local[state], 3), "contribution", round(total[state], 3))
+```
+
+For the supplied rule the local gap at Start is about 0.071. The discounted visit count of about 1.165 raises its contribution to about 0.083. Tiny negative entries elsewhere reflect numerical stopping tolerance. A large discounted mass at Goal or Pit comes from the absorbing extension. It contributes zero action loss. Try the policy from Q-learning seed 701. Is the main contribution at the starting state or on a possible detour?
+
+### E.4 Which uncertainty can more episodes reduce?
+
+Let $U$ represent one training run, $\mu(U)$ the expected test return of its frozen policy and $\sigma^2(U)$ the variance of one test episode for that policy. Assume $M$ independent training runs, each evaluated on $K$ conditionally independent scenarios drawn afresh for that run. By total variance and independence across runs,
+
+$$
+\operatorname{Var}(\bar G)=
+\frac{\operatorname{Var}_U(\mu(U))}{M}
++\frac{\mathbb E_U[\sigma^2(U)]}{MK}.
+$$
+
+The first term remains as $K$ grows with $M$ fixed. Chapter 12 shares evaluation scenarios across runs. Its sampled returns can therefore be correlated across runs, and the independent-scenario formula above cannot be applied directly. The SD reported in that lab uses exact policy values. If you need uncertainty for the sampled comparison, account for both training runs and shared scenarios.
+
+For paired scores $X,Y$ on a common scenario, $\operatorname{Var}(X-Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)-2\operatorname{Cov}(X,Y)$. Pairing improves precision when the common conditions induce positive covariance.
+
+**Check E.** For a fixed frozen policy, suppose 200 independent episodes produce zero failures. If the unknown failure probability is $p$, solve $(1-p)^{200}=0.05$. What does the result mean?
+
+<details>
+<summary>Solution</summary>
+
+$p=1-0.05^{1/200}\approx0.0149$. This is the one-sided 95% exact binomial upper confidence limit for zero observed failures. It concerns independent episodes under the same conditions and policy. Replaying the same 200 scenarios under six identical policies does not create 1,200 independent trials.
+
+</details>
+
+## F. Function Approximation and Stability
+
+[Back to DQN](#9-from-q-tables-to-deep-q-networks)
+
+### F.1 What is held fixed during differentiation?
+
+For a batch of stored transitions write $q_i=Q_\theta(s_i,a_i)$ and $y_i=r_i+\gamma(1-d_i)\max_b Q_{\bar\theta}(s'_i,b)$. The weights $\bar\theta$ are frozen for this update. Differentiating the half mean squared error gives
+
+$$
+\nabla_\theta L=\frac1B\sum_{i=1}^B(q_i-y_i)\nabla_\theta Q_\theta(s_i,a_i).
+$$
+
+This is the full gradient of the regression problem with fixed labels. In TD learning the labels themselves come from a value estimate. **Semi-gradient** refers to the convention of treating that estimated continuation as constant.
+
+If the same parameters appear in the target and one differentiates through them, the gradient of a single squared sample residual becomes
+
+$$
+(q-y)\left[\nabla_\theta Q_\theta(s,a)
+-\gamma(1-d)\nabla_\theta Q_\theta(s',b^\star)\right]
+$$
+
+at a unique maximizing next action $b^\star$. This is a different update. Also, for a random target $Y$ and a fixed current prediction $q$,
+
+$$
+\mathbb E[(q-Y)^2]=(q-\mathbb E[Y])^2+\operatorname{Var}(Y).
+$$
+
+When $Y$ depends on the parameters, its variance can depend on them too. Minimizing the mean squared **sampled** residual can therefore differ from minimizing the squared **expected** Bellman residual.
+
+### F.2 Check backpropagation by a directional derivative
+
+Collect all network parameters into $\theta$. For a direction $u$, compare $\nabla L(\theta)^\top u$ with the central difference
+
+$$
+\frac{L(\theta+hu)-L(\theta-hu)}{2h}.
+$$
+
+The difference approximates the derivative when $h$ is small. Very small $h$ amplifies floating-point cancellation. Keep the batch and the numerical targets identical for both evaluations.
+
+```python
+def check_dqn_direction(seed=18, h=1e-5):
+    rng = np.random.default_rng(seed)
+    weights = make_network(rng)
+    direction = {key: rng.normal(size=w.shape) for key, w in weights.items()}
+    norm = np.sqrt(sum(np.sum(u * u) for u in direction.values()))
+    direction = {key: u / norm for key, u in direction.items()}
+    x = GRID_FEATURES[LIVE]
+    actions = np.array([DOWN, DOWN, RIGHT, RIGHT])
+    targets = np.array([0.4, -1.0, 0.7, 1.0])
+
+    def loss_at(distance):
+        shifted = {k: w + distance * direction[k] for k, w in weights.items()}
+        outputs = forward(shifted, x)[0]
+        errors = outputs[np.arange(len(actions)), actions] - targets
+        return 0.5 * np.mean(errors**2)
+
+    _, gradient = regression_gradient(weights, x, actions, targets)
+    analytical = sum(np.sum(gradient[k] * direction[k]) for k in weights)
+    numerical = (loss_at(h) - loss_at(-h)) / (2 * h)
+    assert np.isclose(analytical, numerical, atol=1e-8, rtol=1e-6)
+    return analytical, numerical
+
+print("Directional derivative", check_dqn_direction())
+```
+
+Agreement checks a local derivative in one direction. Repeat with different seeds to exercise other combinations of inputs and weights.
+
+### F.3 Why can a tiny TD learner diverge?
+
+Consider two states with one shared parameter $w$. Let $v_w(1)=w$ and $v_w(2)=2w$. All rewards are zero and $\gamma=0.9$, so the true value of both states is zero, representable by $w=0$. Suppose the data repeatedly supply just the transition $1\to2$. A semi-gradient TD step gives
+
+$$
+w_{\mathrm{new}}=w+\alpha[0.9(2w)-w](1)=(1+0.8\alpha)w.
+$$
+
+With $\alpha>0$ and $w\ne0$, repeated updates grow in magnitude. Raising the prediction at state 1 also raises its own bootstrap target through state 2. This restricted dataset omits transitions out of state 2. It illustrates the feedback mechanism under skewed sampling. Sutton and Barto, Sections 11.2–11.3, give fuller off-policy examples.
+
+The contraction in B.2 applies to a full tabular backup. A gradient step on shared weights driven by a particular sample distribution is a different map. Function approximation, bootstrapping and off-policy sampling form the **deadly triad**. Target networks and replay can help empirically. They confer no general convergence guarantee on the nonlinear learner.
+
+### F.4 Maximization bias
+
+Let $\hat q_a$ be integrable estimates for finitely many actions. For every action $c$, $\max_a\hat q_a\geq\hat q_c$. Take expectations and then the largest right-hand side,
+
+$$
+\mathbb E[\max_a\hat q_a]\geq\max_a\mathbb E[\hat q_a].
+$$
+
+If each estimate is unbiased, the right side is the largest true value. The inequality needs no independence. Chapter 9 gives a strict example. Double DQN selects with the online parameters and evaluates the selected action with the target parameters,
+
+$$
+b^\star=\arg\max_b Q_\theta(s',b),\qquad
+y=r+\gamma(1-d)Q_{\bar\theta}(s',b^\star).
+$$
+
+The two networks can have correlated errors. Separating their roles does not guarantee unbiasedness. [van Hasselt, Guez and Silver, 2016](https://arxiv.org/abs/1509.06461)
+
+**Check F.** The online next-state values are $(3,2)$ and the frozen values are $(1,4)$. Take $r=0$, $\gamma=0.9$ and a nonterminal next state. Compute the two targets.
+
+<details>
+<summary>Solution</summary>
+
+DQN uses the larger frozen value, giving $0.9(4)=3.6$. Double DQN selects the first action online and uses its frozen value, giving $0.9(1)=0.9$. At a true terminal transition both targets would be zero in this example.
+
+</details>
+
+## G. Policy Gradients and Baselines
+
+[Back to policy gradients](#10-learning-a-policy-directly)
+
+### G.1 Differentiate a distribution over trajectories
+
+Assume finite states, actions and reward outcomes, a bounded horizon and a differentiable policy with positive probabilities on a fixed set of available actions. Let the start distribution and the environment law be independent of $\theta$. The game in Chapter 10 satisfies these assumptions at finite logits. Finite sums can be differentiated term by term.
+
+Apply A.3 to obtain $p_\theta(\tau)$ and write $z_t=\nabla_\theta\log\pi_\theta(A_t\mid S_t)$, the **score** of the sampled action. On trajectories of positive probability,
+
+$$
+\nabla_\theta p_\theta(\tau)
+=p_\theta(\tau)\nabla_\theta\log p_\theta(\tau)
+=p_\theta(\tau)\sum_{t=0}^{T-1}z_t.
+$$
+
+Only policy factors have nonzero derivatives. We can therefore write
+
+$$
+\nabla_\theta J(\theta)=\nabla_\theta\sum_\tau p_\theta(\tau)G_0(\tau)
+=\mathbb E_{\pi_\theta}\left[\sum_{t=0}^{T-1}z_tG_0\right].
+$$
+
+### G.2 Why do earlier rewards disappear?
+
+Let $H_t$ denote the history through the state at time $t$, before drawing the action. Conditional on this history,
+
+$$
+\mathbb E[z_t\mid H_t]
+=\sum_a\pi_\theta(a\mid S_t)\nabla_\theta\log\pi_\theta(a\mid S_t)
+=\nabla_\theta\sum_a\pi_\theta(a\mid S_t)=0.
+$$
+
+Split $G_0$ into the sum of already observed discounted rewards and $\gamma^t G_t$. The earlier sum is fixed given $H_t$. Multiplying it by the score and taking a conditional expectation yields zero. A baseline $b_t$ fixed given the same history also has zero expected score contribution. This gives
+
+$$
+\nabla_\theta J(\theta)
+=\mathbb E_{\pi_\theta}\left[
+\sum_{t=0}^{T-1}\gamma^t z_t\bigl(G_t-b_t\bigr)\right].
+$$
+
+The trajectory is drawn with the same fixed policy that appears in the score. When implementing this actor update, treat the entire return-minus-baseline signal as a constant with respect to the policy gradient, even if a learned baseline shares features with the actor.
+
+**Check the discount convention.** At time $t=1$ in the game, a reward of 3 is immediate relative to the second decision. Its contribution to $J$ has weight 0.9 relative to the start. Dropping the outer weight while keeping the same trajectory sampling rule changes the expected gradient. Sampling decisions according to a discounted visitation distribution can incorporate that weight in another way.
+
+### G.3 Policy gradient theorem in visitation form
+
+Return to a finite stationary discounted MDP. Assume differentiable action probabilities and an environment and start law independent of $\theta$. Write $\pi=\pi_\theta$. For a component $\theta_i$, differentiate $V^\pi(s)=\sum_a\pi(a\mid s)Q^\pi(s,a)$ and use A.4,
+
+$$
+\partial_i V^\pi(s)=
+\sum_a\partial_i\pi(a\mid s)Q^\pi(s,a)
++\gamma\sum_jP_\pi(s,j)\partial_i V^\pi(j).
+$$
+
+The first term changes today's choice. The second carries the consequences of changing choices in future states. Solve this linear system as in E.2, multiply by the start distribution and collect all components,
+
+$$
+\nabla_\theta J(\theta)=
+\sum_s m_\pi(s)\sum_a\nabla_\theta\pi_\theta(a\mid s)Q^\pi(s,a).
+$$
+
+On positive policy support, substitute $\nabla\pi=\pi\nabla\log\pi$ and $m_\pi=d_\pi/(1-\gamma)$ to obtain
+
+$$
+\nabla_\theta J(\theta)=\frac{1}{1-\gamma}
+\mathbb E_{s\sim d_\pi,\,a\sim\pi(\cdot\mid s)}
+\left[\nabla_\theta\log\pi_\theta(a\mid s)Q^\pi(s,a)\right].
+$$
+
+This is a discounted start-state form of the **policy gradient theorem**. The changing visitation distribution is accounted for in the recursion. Its derivative need never be estimated explicitly. For bounded episodic tasks at $\gamma=1$, use the finite sum in G.2 or unnormalized preterminal visit counts. The normalized formula above requires $\gamma<1$.
+
+### G.4 From two logits to many actions
+
+For action preferences $h_i(s)$ define the softmax probabilities
+$\pi(i\mid s)=\exp(h_i(s))/\sum_j\exp(h_j(s))$. Taking the log and differentiating with respect to preference $h_k$ gives
+
+$$
+\frac{\partial\log\pi(a\mid s)}{\partial h_k}
+=\mathbf1\{k=a\}-\pi(k\mid s).
+$$
+
+The score vector sums to zero. For logits $(0,\theta_s)$ and action $a\in\{0,1\}$, the derivative with respect to $\theta_s$ is $a-p_s$, exactly the expression used in the game. For neural-network preferences, propagate this vector back through the network using the chain rule.
+
+### G.5 Which baseline minimizes variance?
+
+Fix one decision time and state. For score vector $z$ and scalar return $G$, the conditional mean of $z(G-b)$ is independent of a constant $b$ at that state. Minimizing the sum of component variances is therefore equivalent to minimizing $\mathbb E[\|z\|_2^2(G-b)^2\mid s]$. Differentiate this quadratic in $b$ and set the derivative to zero,
+
+$$
+b_{\mathrm{opt}}(s)=
+\frac{\mathbb E[\|z\|_2^2G\mid s]}{\mathbb E[\|z\|_2^2\mid s]}.
+$$
+
+This requires finite second moments and a positive denominator. If the score is always zero, every baseline gives a zero contribution. The formula optimizes a **single conditional contribution**. Cross-time covariance matters for the variance of a whole trajectory gradient.
+
+**Check G.** At Fork let the probability of gambling be $q=0.2$. Compute $V^\pi$ and the variance-minimizing baseline for the scalar logit. Use the conditional mean reward of each action.
+
+<details>
+<summary>Solution</summary>
+
+The state value is $0.8(3)+0.2(2)=2.8$. Scores for take three and gamble are $-0.2$ and $0.8$. The squared-score weights including their probabilities are $0.8(0.2^2)=0.032$ and $0.2(0.8^2)=0.128$. The optimal baseline is $(0.032(3)+0.128(2))/0.16=2.2$. Under equal action probabilities both squared scores would be equal and the state value would be optimal for this contribution.
+
+</details>
+
+## H. Actor-Critic and Policy Updates
+
+[Back to actor–critic](#11-actor-critic-methods)
+
+### H.1 How does critic error enter the actor update?
+
+Freeze the current actor $\pi$ and critic $v$ to analyze the next update. Define $e(s)=v(s)-V^\pi(s)$ and set both values to zero at terminal states. Substitute $v=V^\pi+e$ in the one-step TD error,
+
+$$
+\mathbb E[\delta_t\mid s,a]
+=A^\pi(s,a)+\gamma\sum_jP(j\mid s,a)e(j)-e(s).
+$$
+
+The conditional mean equals the exact advantage when the critic is exact. There are two contributions from an approximate critic. The current-state error is the same for every action in that state. The expected next-state error can depend on the chosen action.
+
+Let $z(s,a)=\nabla_\theta\log\pi_\theta(a\mid s)$. Average the difference between the TD-based and exact-advantage actor signals over actions at this state. The term in $e(s)$ cancels because $\mathbb E_\pi[z\mid s]=0$. The remaining conditional bias, before the outer time weight and step size, is
+
+$$
+\mathbb E_\pi[z(\delta_t-A^\pi(s,A_t))\mid s]
+=\gamma\sum_a\pi(a\mid s)z(s,a)\sum_jP(j\mid s,a)e(j).
+$$
+
+If all actions have the same expected next-state error, the right-hand side also cancels. A large current-state error can change the variance and individual updates even when its mean contribution is zero. Updating the critic and actor repeatedly changes both the errors and the state visitation distribution. This one-step calculation analyzes a fixed pair of estimates.
+
+### H.2 An error that reverses the gradient
+
+At uniform play, the Start logit has true gradient $0.0625$. Set the critic's estimate of Fork to 2, an error of $-0.5$. Cashing out leads to End, whose error is zero. Waiting leads to Fork. Its probability and score are both 0.5, so the bias at Start is $0.9(0.5)(0.5)(-0.5)=-0.1125$. The expected update signal becomes $-0.05$. The actor now moves in the wrong direction on average.
+
+```python
+def expected_start_signal(start_estimate, fork_estimate):
+    probability_wait = 0.5
+    scores = np.array([-probability_wait, 1 - probability_wait])
+    errors = np.array([
+        2.0 - start_estimate,
+        GAME_DISCOUNT * fork_estimate - start_estimate,
+    ])
+    return uniform_game[START] @ (scores * errors)
+
+assert np.isclose(expected_start_signal(2.125, 2.5), 0.0625)
+assert np.isclose(expected_start_signal(0.0, 2.5), 0.0625)
+assert np.isclose(expected_start_signal(2.125, 2.0), -0.05)
+```
+
+### H.3 Accumulate evidence across several transitions
+
+Appendix C gives a family of advantage estimates for a fixed critic over a complete episode,
+
+$$
+\hat A_t^\lambda=\sum_{j=0}^{T-t-1}(\gamma\lambda)^j\delta_{t+j}
+=G_t^\lambda-v(S_t).
+$$
+
+At $\lambda=0$ this is a one-step TD error. At $\lambda=1$ it is a full return minus a state baseline. Intermediate values discount distant TD errors more strongly. The reverse recursion $\hat A_t^\lambda=\delta_t+\gamma\lambda\hat A_{t+1}^\lambda$ computes all estimates in one pass.
+
+At a true ending, zero the continuation and stop the recursion. At an external cutoff, bootstrap the final TD error with the last pre-reset observation and stop accumulation at the end of the collected segment. In particular, at $\lambda=1$ on a truncated segment the estimate still contains a bootstrap term. These weighted residuals underlie [generalized advantage estimation](https://arxiv.org/abs/1506.02438).
+
+### H.4 Optional extension — What PPO-Clip clips
+
+For data collected with $\pi_{\mathrm{old}}$, define the probability ratio $u=\pi_\theta(a\mid s)/\pi_{\mathrm{old}}(a\mid s)$ for an observed action. Hold its advantage estimate $\hat A$ fixed. For $0<\epsilon<1$, PPO-Clip maximizes a sample average of
+
+$$
+\min\left(u\hat A,\ \operatorname{clip}(u,1-\epsilon,1+\epsilon)\hat A\right).
+$$
+
+Here $\epsilon$ is a clipping width. It has a different role from ε-greedy exploration. For $\hat A>0$, the objective becomes flat for this sample when $u>1+\epsilon$. For $\hat A<0$, it becomes flat when $u<1-\epsilon$. Parameter sharing and contributions from other samples can still push a ratio outside this interval. [Schulman et al., 2017](https://arxiv.org/abs/1707.06347)
+
+**Check H.** Take $\epsilon=0.2$ and $u=1.4$. Compute the sample objective first for $\hat A=2$ and then for $\hat A=-2$. Why does the sign matter?
+
+<details>
+<summary>Solution</summary>
+
+For +2, take $\min(2.8,2.4)=2.4$. Further increasing the probability no longer helps this term. For −2, take $\min(-2.8,-2.4)=-2.8$. Increasing the probability of an action judged worse than average still reduces this term. Clipping every ratio unconditionally would give a different objective.
+
+</details>
+
+[Return to the course map](#course-map) · [Return to the appendix reading map](#reading-map)
+
 # References and Further Reading
 
 The games, numerical examples and lab implementations are small teaching examples. For the original algorithms, broader assumptions and larger experiments, consult the works below.
 
 | Course chapters | Reading | What to look for |
 |---|---|---|
-| 1–11 | Sutton, R. S., & Barto, A. G. (2018). [*Reinforcement Learning: An Introduction*, 2nd ed.](https://mitpress.mit.edu/9780262039246/reinforcement-learning/) MIT Press. | Chapters 2–6 on bandits, MDPs, planning, MC and TD. Chapters 9–11 and 13 on approximation and policy gradients. |
+| 1–11 | Sutton, R. S., & Barto, A. G. (2018). [*Reinforcement Learning: An Introduction*, 2nd ed.](https://mitpress.mit.edu/9780262039246/reinforcement-learning/) MIT Press. | Chapters 2–7 on tabular methods and multistep bootstrapping. Chapters 9–13 on approximation, traces and policy gradients. [Section-by-section reading map](#reading-map). |
 | 5–6 | Farama Foundation. [*Handling time limits*](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/). Gymnasium documentation. | Termination, truncation and bootstrapping |
 | 6 | Watkins, C. J. C. H., & Dayan, P. (1992). [Q-learning](https://doi.org/10.1007/BF00992698). *Machine Learning*, 8, 279–292. | Tabular convergence assumptions |
 | 7 | Ng, A. Y., Harada, D., & Russell, S. (1999). [Policy invariance under reward transformations: Theory and application to reward shaping](https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf). *ICML*. | Potential-based changes to reward |
@@ -2239,3 +3057,5 @@ The games, numerical examples and lab implementations are small teaching example
 | 9 | van Hasselt, H., Guez, A., & Silver, D. (2016). [Deep reinforcement learning with double Q-learning](https://arxiv.org/abs/1509.06461). *AAAI*. | Maximization bias and separating selection from evaluation |
 | 10 | Williams, R. J. (1992). [Simple statistical gradient-following algorithms for connectionist reinforcement learning](https://doi.org/10.1007/BF00992696). *Machine Learning*, 8, 229–256. | REINFORCE and stochastic gradients |
 | 11 | Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). [Proximal policy optimization algorithms](https://arxiv.org/abs/1707.06347). | The clipped policy objective |
+| Appendix E | Schulman, J., Levine, S., Abbeel, P., Jordan, M., & Moritz, P. (2015). [Trust region policy optimization](https://proceedings.mlr.press/v37/schulman15.html). *ICML*, 1889–1897. | Relating the performance of two policies through advantages and state visitation |
+| Appendix H | Schulman, J., Moritz, P., Levine, S., Jordan, M., & Abbeel, P. (2015). [High-dimensional continuous control using generalized advantage estimation](https://arxiv.org/abs/1506.02438). arXiv preprint. | Multistep advantage estimates |
