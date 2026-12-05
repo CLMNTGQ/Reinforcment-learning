@@ -6,3 +6,4 @@ Learn how agents estimate values and improve policies through 24 hours of worked
 
 - [Read the full course](./course/)
 - [Explore the mathematical appendix](./course/#mathematical-appendix)
+- [Open the presentation](./reinforcement-learning.html)

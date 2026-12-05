@@ -14,17 +14,41 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pages: read
     runs-on: ubuntu-latest
     outputs:
       publish: ${{ steps.pages.outputs.result }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+      - name: Render Marp presentation
+        run: >
+          npx --yes @marp-team/marp-cli@4.4.0
+          --html --theme-set deftech3.css
+          --output reinforcement-learning.html
+          -- reinforcement-learning-slides.md
+      - name: Commit updated presentation
+        run: |
+          git add -- reinforcement-learning.html
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Regenerate Marp presentation' -- reinforcement-learning.html
+          git push origin HEAD:main
       - run: npm ci
       - run: npm run build
+      - name: Stage presentation and assets
+        run: |
+          cp reinforcement-learning.html dist/
+          cp -R images dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
