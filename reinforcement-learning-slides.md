@@ -55,8 +55,10 @@ style: |
 
 ---
 
-<!-- _class: full-width -->
+<!-- _class: full-width side-art -->
 <!-- header: "[0] — Course roadmap" -->
+
+![Robotics lab overlooking the bay](images/rl/illustrations/002-roadmap.webp)
 
 Day 1
 
@@ -101,7 +103,9 @@ Day 1
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width side-art  -->
+
+![A gripper poised over three buttons](images/rl/illustrations/006-buttons.webp)
 
 ## Which button would you press?
 
@@ -113,7 +117,9 @@ After trying each once, you have observed 1, 0 and 0.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram  -->
+
+![Only the selected button lights up](images/rl/illustrations/007-feedback.webp)
 
 ## What feedback does the agent get?
 
@@ -129,7 +135,9 @@ In a stationary bandit the payout laws stay fixed across turns.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width side-art  -->
+
+![Separate token collections for each arm](images/rl/illustrations/008-estimates.webp)
 
 ## One estimate per arm
 
@@ -143,7 +151,9 @@ After $1,0,1$ the mean is $2/3$. A zero changes it to $2/3+(0-2/3)/4=1/2$.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram  -->
+
+![Three buttons and a random selector](images/rl/illustrations/009-exploration.webp)
 
 ## How often does ε-greedy explore?
 
@@ -159,7 +169,9 @@ For three arms and $\epsilon=0.15$, the greedy arm gets 90% of choices. Each oth
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width side-art  -->
+
+![A repeatedly pressed button shows wear](images/rl/illustrations/010-early-luck.webp)
 
 ## Lab · The cost of early luck
 
@@ -274,7 +286,9 @@ Waiting and gambling yields $7.2$ or $-1.8$, with mean $1.8$.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram  -->
+
+![One turn favors two coins now, two turns favor three later](images/rl/illustrations/018-deadline.webp)
 
 ## A deadline changes the state
 
@@ -288,7 +302,9 @@ With one decision remaining, cash out. With two and $\gamma=0.9$, wait and take 
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width side-art  -->
+
+![Clouds obscure one of two thermal survey zones](images/rl/illustrations/019-survey.webp)
 
 ## Application · A temperature survey
 
