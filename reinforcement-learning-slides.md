@@ -470,7 +470,9 @@ Day 1
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram  -->
+
+![Two routes near a pit](images/rl/illustrations/031-planning.webp)
 
 ## Gridworld · Which three-move route?
 
@@ -486,7 +488,9 @@ With probability 0.2 a random direction replaces the request. Walls keep the pla
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width side-art  -->
+
+![Evaluating fixed directions on a grid](images/rl/illustrations/032-planning.webp)
 
 ## Evaluate a fixed policy
 
@@ -502,7 +506,9 @@ Policy iteration alternates exact evaluation and greedy improvement.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram  -->
+
+![Value spreads backward from the goal](images/rl/illustrations/033-planning.webp)
 
 ## Value iteration · One sweep
 
