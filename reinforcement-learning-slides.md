@@ -694,7 +694,9 @@ Forward TD updates Start to $1+0.5(1.8-1)=1.4$.
 
 ---
 
-<!-- _class: full-width -->
+<!-- _class: concept image-right diagram -->
+
+![Robotics illustration for What does a learning rate remember?](images/rl/illustrations/learning-rate.webp)
 
 ## What does a learning rate remember?
 
@@ -703,6 +705,8 @@ For a fixed target $Y$, each update leaves $1-\alpha$ of the previous error.
 With $V=1$, $Y=3$, and $\alpha=0.5$, two updates give $2$, then $2.5$.
 
 > With $\alpha=1$, what happens if the next sampled target is zero?
+
+![What does a learning rate remember? — worked example](images/rl/schemas/learning-rate.svg)
 
 ---
 
@@ -904,7 +908,9 @@ A path requiring four independent choices of probability 0.05 occurs with probab
 
 ---
 
-<!-- _class: full-width -->
+<!-- _class: concept image-right diagram -->
+
+![Robotics illustration for Inspect the reward components](images/rl/illustrations/reward-components.webp)
 
 ## Inspect the reward components
 
@@ -914,9 +920,13 @@ Now award a point only for the first valid scan of each tile. The same trajector
 
 > What must the state record for the new reward to be Markov?
 
+![Inspect the reward components — worked example](images/rl/schemas/reward-components.svg)
+
 ---
 
-<!-- _class: full-width -->
+<!-- _class: concept image-right diagram -->
+
+![Robotics illustration for Separate exploration from reward design](images/rl/illustrations/exploration-diagnosis.webp)
 
 ## Separate exploration from reward design
 
@@ -925,6 +935,8 @@ If the agent never reaches a new tile, inspect visitation before changing the re
 If it reaches new tiles but prefers repeating scans, compare the rewards assigned to both trajectories.
 
 > For each failure, propose one change and one measurement that would test it.
+
+![Separate exploration from reward design — worked example](images/rl/schemas/exploration-diagnosis.svg)
 
 ---
 
@@ -1014,7 +1026,9 @@ Three policies tested 100 times each still give only three independent fits.
 
 ---
 
-<!-- _class: full-width -->
+<!-- _class: concept image-right diagram -->
+
+![Robotics illustration for Compare policies at the same budget](images/rl/illustrations/paired-evaluation.webp)
 
 ## Compare policies at the same budget
 
@@ -1023,6 +1037,8 @@ Train both learners for the same number of environment interactions. Freeze each
 For each independent training pair, compute the difference between their mean evaluation returns.
 
 > Why can comparing the best run of each learner give a different answer?
+
+![Compare policies at the same budget — worked example](images/rl/schemas/paired-evaluation.svg)
 
 ---
 
@@ -1332,7 +1348,9 @@ Day 3
 
 ---
 
-<!-- _class: full-width -->
+<!-- _class: concept image-right diagram -->
+
+![Robotics illustration for From a return to a learned advantage](images/rl/illustrations/learned-advantage.webp)
 
 ## From a return to a learned advantage
 
@@ -1341,6 +1359,8 @@ REINFORCE weights the policy score by a sampled return, optionally centered by a
 An actor–critic method can use the one-step TD error instead. The critic predicts the rest of the return, so the actor can update before the episode ends.
 
 > Which estimate can change the direction of the update if the critic is inaccurate?
+
+![From a return to a learned advantage — worked example](images/rl/schemas/learned-advantage.svg)
 
 ---
 
@@ -1374,7 +1394,9 @@ The score is $0.5$. With actor step size 0.1 the wait logit rises by 0.00625.
 
 ---
 
-<!-- _class: full-width -->
+<!-- _class: concept image-right diagram -->
+
+![Robotics illustration for When the critic changes the sign](images/rl/illustrations/critic-sign.webp)
 
 ## When the critic changes the sign
 
@@ -1383,6 +1405,8 @@ Keep $r=0$, $\gamma=0.9$, and $V_w(\mathrm{Start})=2.125$.
 With $V_w(\mathrm{Fork})=2.5$, the TD error for waiting is $+0.125$. With $V_w(\mathrm{Fork})=2$, it is $-0.325$.
 
 > The action and transition are identical. Why does the actor now learn to wait less often?
+
+![When the critic changes the sign — worked example](images/rl/schemas/critic-sign.svg)
 
 ---
 
