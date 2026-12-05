@@ -650,7 +650,9 @@ Day 2
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: concept image-right -->
+
+![robot mechanical marble game repeating trials with the same locked selector dial, collection of different outcomes](images/rl/illustrations/fixed-policy.webp)
 
 ## Keep the policy fixed
 
@@ -662,7 +664,9 @@ Both move an estimate toward a target $Y_t$ by adding $\alpha(Y_t-V(S_t))$.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: concept image-right diagram -->
+
+![stacked comparison: optical sensor at finish reads all collected coins; second sensor halfway reads immediate coin plus projected faint future coins](images/rl/illustrations/mc-td-targets.webp)
 
 ## Two ways to estimate the future
 
@@ -678,7 +682,9 @@ MC inherits randomness from later rewards. TD can inherit error from the current
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: concept image-right diagram -->
+
+![same white pawn path stopping at an intermediate reward estimate projected in violet versus actual gold coins at finish, two stacked views](images/rl/illustrations/same-episode.webp)
 
 ## Same episode, different targets
 
@@ -710,7 +716,9 @@ With $V=1$, $Y=3$, and $\alpha=0.5$, two updates give $2$, then $2.5$.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: concept image-right diagram -->
+
+![two stacked rover scenes, upper dock reached and powered down, lower camera recording cut off by shutter while rover still on active track](images/rl/illustrations/termination-truncation.webp)
 
 ## What ended the episode?
 
@@ -766,7 +774,9 @@ Day 2
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: concept image-right -->
+
+![robot at switch with two distinct controllers, one physical spinner and one bright best-route selector](images/rl/illustrations/next-action-policy.webp)
 
 ## Which policy supplies the next action?
 
@@ -778,7 +788,9 @@ Control interleaves value updates and policy improvement.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: concept image-right diagram -->
+
+![robotic gripper following actual spinner selection toward dimmer one of two paths](images/rl/illustrations/sarsa-sampled-action.webp)
 
 ## SARSA follows the sampled choice
 
@@ -794,7 +806,9 @@ This on-policy update reflects the costs of continued exploration.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: concept image-right diagram -->
+
+![robotic camera looking ahead and highlighting richest of several visible reward trays](images/rl/illustrations/q-learning-greedy.webp)
 
 ## Q-learning assumes greedy continuation
 
@@ -810,7 +824,9 @@ This is off-policy control. Data can still be collected online.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: concept image-right diagram -->
+
+![same mechanical lever shown in two stacked close-ups tilting opposite directions under different feedback](images/rl/illustrations/opposite-updates.webp)
 
 ## One update reverses direction
 
