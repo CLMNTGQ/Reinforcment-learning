@@ -27,6 +27,11 @@ style: |
   section.full-width { font-size: 28px; }
   section.full-width > h2 { font-size: 42px; }
   section.full-width pre { font-size: 22px; }
+  section.full-width.diagram { font-size:23px; line-height:1.28; justify-content:center; }
+  section.full-width.diagram > h2 { font-size:38px; margin:0 0 10px; }
+  section.diagram > :is(p,blockquote,div) { margin:4px 0; }
+  section.diagram .katex-display { margin:0.18em 0; }
+  section.diagram img { display:block; width:850px; margin:4px auto 0; }
 ---
 
 <!-- _class: full-width -->
@@ -99,7 +104,7 @@ After trying each once, you have observed 1, 0 and 0.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## What feedback does the agent get?
 
@@ -110,6 +115,8 @@ The **environment** returns a reward and a new observation.
 Only the chosen button's payout is revealed. The agent influences which evidence it collects.
 
 In a stationary bandit the payout laws stay fixed across turns.
+
+![What feedback does the agent get?](images/rl/schemas/rl--007--what-feedback-does-the-agent-get.svg)
 
 ---
 
@@ -127,7 +134,7 @@ After $1,0,1$ the mean is $2/3$. A zero changes it to $2/3+(0-2/3)/4=1/2$.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## How often does ε-greedy explore?
 
@@ -138,6 +145,8 @@ P(\text{unique greedy action})=1-\epsilon+\epsilon/k
 $$
 
 For three arms and $\epsilon=0.15$, the greedy arm gets 90% of choices. Each other arm gets 5%.
+
+![How often does ε-greedy explore?](images/rl/schemas/rl--009--how-often-does-epsilon-greedy-explore.svg)
 
 ---
 
@@ -188,7 +197,7 @@ Day 1
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Two points now or another turn?
 
@@ -199,6 +208,8 @@ At Fork, take 3 or gamble. The gamble pays 8 with probability 0.4 and −2 other
 All choices except waiting end the game.
 
 > Which information about your next choice matters at Start?
+
+![Two points now or another turn?](images/rl/schemas/rl--014--two-points-now-or-another-turn.svg)
 
 ---
 
@@ -228,7 +239,7 @@ The policy $\pi(a\mid s)$ describes choices. The objective $J(\pi)=\mathbb E_\pi
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Reward today, return from today
 
@@ -242,9 +253,11 @@ Waiting and gambling yields $7.2$ or $-1.8$, with mean $1.8$.
 
 > At what discount does waiting and taking three tie with cashing out?
 
+![Reward today, return from today](images/rl/schemas/rl--017--reward-today-return-from-today.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## A deadline changes the state
 
@@ -253,6 +266,8 @@ The tie is at $\gamma=2/3$. Discounting changes the weight of later rewards.
 A deadline changes which later rewards are possible.
 
 With one decision remaining, cash out. With two and $\gamma=0.9$, wait and take three.
+
+![A deadline changes the state](images/rl/schemas/rl--018--a-deadline-changes-the-state.svg)
 
 ---
 
@@ -301,7 +316,7 @@ Day 1
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Why does a state have several values?
 
@@ -311,9 +326,11 @@ $V^\pi(s)$ averages returns when every decision follows $\pi$.
 
 $Q^\pi(s,a)$ fixes the first action and follows $\pi$ thereafter.
 
+![Why does a state have several values?](images/rl/schemas/rl--023--why-does-a-state-have-several-values.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Average over choices
 
@@ -325,9 +342,11 @@ If taking three has probability 0.8, Fork is worth $0.8(3)+0.2(2)=2.8$.
 
 Advantage $A^\pi=Q^\pi-V^\pi$ measures the gain over the policy average. Here the advantages are $0.2$ and $-0.8$.
 
+![Average over choices](images/rl/schemas/rl--024--average-over-choices.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Average over consequences
 
@@ -341,9 +360,11 @@ $$
 
 Terminal continuation is zero.
 
+![Average over consequences](images/rl/schemas/rl--025--average-over-consequences.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Where does the maximum belong?
 
@@ -355,9 +376,11 @@ Average over outcomes **before** comparing actions.
 
 At Fork, $\max(3,2)=3$. Choosing after seeing the gamble would value the turn at 5.
 
+![Where does the maximum belong?](images/rl/schemas/rl--026--where-does-the-maximum-belong.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Lab · Evaluate and improve
 
@@ -366,6 +389,8 @@ Uniform policy · Fork is worth 2.5. Waiting is worth $0.9(2.5)=2.25$. Start is 
 Greedy improvement · wait, then take three. Start is now worth 2.7.
 
 > Verify both values with `game_values`. Explain why waiting became more valuable.
+
+![Lab · Evaluate and improve](images/rl/schemas/rl--027--lab-evaluate-and-improve.svg)
 
 ---
 
@@ -402,7 +427,7 @@ Day 1
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Gridworld · Which three-move route?
 
@@ -413,6 +438,8 @@ Entering Goal pays +1. Pit pays −1. Both end play. Other moves cost 0.04.
 With probability 0.2 a random direction replaces the request. Walls keep the player in place.
 
 > Starting right and starting down can both reach Goal in three moves. Are they equally good?
+
+![Gridworld · Which three-move route?](images/rl/schemas/rl--031--gridworld-which-three-move-route.svg)
 
 ---
 
@@ -432,7 +459,7 @@ Policy iteration alternates exact evaluation and greedy improvement.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Value iteration · One sweep
 
@@ -443,6 +470,8 @@ $$
 Starting at zero, requesting right at 4 gives $0.85(1)+0.15(-0.04)=0.844$.
 
 At Start every first backup gives −0.04. Later sweeps carry the goal reward back.
+
+![Value iteration · One sweep](images/rl/schemas/rl--033--value-iteration-one-sweep.svg)
 
 ---
 
@@ -462,7 +491,7 @@ Use `q.argmax(axis=1)` for decisions. Check them with `evaluate_exact`.
 
 ---
 
-<!-- _class: full-width takeaway -->
+<!-- _class: full-width diagram takeaway -->
 
 ## Checkpoint · Explain the first move
 
@@ -471,6 +500,8 @@ At discount 0.95 the top-row rule earns about 0.680 from Start. The planner earn
 The planner starts down, reducing exposure to slips into Pit from square 1.
 
 > Set slip to zero. Compare values even if the maximizing arrows differ.
+
+![Checkpoint · Explain the first move](images/rl/schemas/rl--035--checkpoint-explain-the-first-move.svg)
 
 ---
 
@@ -533,7 +564,7 @@ Both move an estimate toward a target $Y_t$ by adding $\alpha(Y_t-V(S_t))$.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Two ways to estimate the future
 
@@ -545,9 +576,11 @@ $$
 
 MC inherits randomness from later rewards. TD can inherit error from the current estimate.
 
+![Two ways to estimate the future](images/rl/schemas/rl--040--two-ways-to-estimate-the-future.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Same episode, different targets
 
@@ -559,9 +592,11 @@ Forward TD updates Start to $1+0.5(1.8-1)=1.4$.
 
 > Run `compare_prediction`. Why do both methods agree at Fork?
 
+![Same episode, different targets](images/rl/schemas/rl--041--same-episode-different-targets.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## What ended the episode?
 
@@ -570,6 +605,8 @@ Forward TD updates Start to $1+0.5(1.8-1)=1.4$.
 **Truncation** stops collection. Bootstrap from the last observation before reset.
 
 A deadline built into the task belongs in the state or time index.
+
+![What ended the episode?](images/rl/schemas/rl--042--what-ended-the-episode.svg)
 
 ---
 
@@ -618,7 +655,7 @@ Control interleaves value updates and policy improvement.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## SARSA follows the sampled choice
 
@@ -630,9 +667,11 @@ Choose the next action once and carry it into the next step.
 
 This on-policy update reflects the costs of continued exploration.
 
+![SARSA follows the sampled choice](images/rl/schemas/rl--047--sarsa-follows-the-sampled-choice.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Q-learning assumes greedy continuation
 
@@ -644,9 +683,11 @@ Exploratory behavior can supply the transition. The target uses the best next es
 
 This is off-policy control. Data can still be collected online.
 
+![Q-learning assumes greedy continuation](images/rl/schemas/rl--048--q-learning-assumes-greedy-continuation.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## One update reverses direction
 
@@ -657,6 +698,8 @@ SARSA target $-1.9$ gives $2+0.2(-1.9-2)=1.22$.
 Q-learning target $3.5$ gives $2+0.2(3.5-2)=2.30$.
 
 > What if the next state is terminal?
+
+![One update reverses direction](images/rl/schemas/rl--049--one-update-reverses-direction.svg)
 
 ---
 
@@ -733,7 +776,7 @@ A path requiring four independent choices of probability 0.05 occurs with probab
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Application · Count information once
 
@@ -744,6 +787,8 @@ Two A readings score 16 under a per-reading bonus but yield 8 useful points.
 A and B score 14 and yield 14 useful points.
 
 > Find two outcomes that the reward and the real objective rank differently.
+
+![Application · Count information once](images/rl/schemas/rl--056--application-count-information-once.svg)
 
 ---
 
@@ -792,7 +837,7 @@ Held-out episodes measure the selected policy under specified conditions.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Count independent training runs
 
@@ -804,9 +849,11 @@ More episodes $K$ sharpen the estimate for a policy. More runs $M$ reveal traini
 
 Three policies tested 100 times each still give only three independent fits.
 
+![Count independent training runs](images/rl/schemas/rl--061--count-independent-training-runs.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Lab · Explain a failure
 
@@ -815,6 +862,8 @@ Scenario 1020 · the fixed rule requests right at Start and reaches 1. It reques
 Return $=-0.04+0.95(-1)=-0.99$.
 
 Replay `rollout(planner, 1020)`. Which earlier action changed exposure to the same random event?
+
+![Lab · Explain a failure](images/rl/schemas/rl--062--lab-explain-a-failure.svg)
 
 ---
 
@@ -863,7 +912,7 @@ Day 3
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## When should estimates share information?
 
@@ -873,9 +922,11 @@ A function $Q_\theta(s,a)$ shares parameters across states.
 
 > Adjacent squares can have very different risks. When might sharing hurt?
 
+![When should estimates share information?](images/rl/schemas/rl--067--when-should-estimates-share-information.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## A linear model reveals the mechanism
 
@@ -887,9 +938,11 @@ $$
 
 The change at another state depends on $x(s)^\top x(u)$. Distinct one-hot states give zero transfer.
 
+![A linear model reveals the mechanism](images/rl/schemas/rl--068--a-linear-model-reveals-the-mechanism.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## DQN · Build the regression label
 
@@ -901,9 +954,11 @@ $d=1$ at true termination. Freeze target parameters $\bar\theta$ during the upda
 
 With reward −0.04, discount 0.95 and continuation 0.8, the label is 0.72.
 
+![DQN · Build the regression label](images/rl/schemas/rl--069--dqn-build-the-regression-label.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Which output receives a target?
 
@@ -915,9 +970,11 @@ Gather the output for the recorded action. Shared weights can affect other predi
 
 The last layer is linear. Action values can be negative and need not sum to one.
 
+![Which output receives a target?](images/rl/schemas/rl--070--which-output-receives-a-target.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Lab · Replay and target refresh
 
@@ -928,6 +985,8 @@ Copy weights every 100 interactions. Compare with a copy every step.
 Then test contiguous batches. This changes both correlation and sample age.
 
 > Compare frozen policies across seeds as well as regression loss.
+
+![Lab · Replay and target refresh](images/rl/schemas/rl--071--lab-replay-and-target-refresh.svg)
 
 ---
 
@@ -978,7 +1037,7 @@ The log-probability derivative for a sampled binary action is $a-p_s$.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## REINFORCE · Weight the sampled choice
 
@@ -990,9 +1049,11 @@ Take an ascent step $\theta\leftarrow\theta+\alpha\hat g$.
 
 The outer discount weights decision time from Start. The return discounts rewards from that decision onward.
 
+![REINFORCE · Weight the sampled choice](images/rl/schemas/rl--076--reinforce-weight-the-sampled-choice.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## One episode, two logit updates
 
@@ -1004,9 +1065,11 @@ Fork change $=0.1(0.9)(0-0.5)(3)=-0.135$.
 
 > Why would winning the gamble give a misleading signal?
 
+![One episode, two logit updates](images/rl/schemas/rl--077--one-episode-two-logit-updates.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Center the signal
 
@@ -1015,6 +1078,8 @@ Use $G_t-b(S_t)$ with a reference fixed before sampling the action.
 At a state the score averages to zero. Subtracting a state baseline preserves the mean gradient and can reduce variance.
 
 Read the old baseline before fitting it to the new return.
+
+![Center the signal](images/rl/schemas/rl--078--center-the-signal.svg)
 
 ---
 
@@ -1067,7 +1132,7 @@ Day 3
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## One transition, two updates
 
@@ -1079,9 +1144,11 @@ $$
 
 The critic moves toward the TD target. The actor uses the error as an advantage estimate.
 
+![One transition, two updates](images/rl/schemas/rl--083--one-transition-two-updates.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## Why does the sign matter?
 
@@ -1090,6 +1157,8 @@ With an exact critic and fixed policy, $\mathbb E[\delta\mid s,a]=Q^\pi(s,a)-V^\
 After waiting, $\delta=0+0.9(2.5)-2.125=0.125$.
 
 The score is $0.5$. With actor step size 0.1 the wait logit rises by 0.00625.
+
+![Why does the sign matter?](images/rl/schemas/rl--084--why-does-the-sign-matter.svg)
 
 ---
 
@@ -1211,7 +1280,7 @@ Averaging complete returns and nesting conditional averages both give 2.125.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## B · A stopping certificate
 
@@ -1223,9 +1292,11 @@ $$
 
 Divide the residual by $1-\gamma$ to bound value error by $e$. A backup gap exceeding $2\gamma e$ certifies the best action.
 
+![B · A stopping certificate](images/rl/schemas/rl--095--b-a-stopping-certificate.svg)
+
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## C · Combine TD errors
 
@@ -1236,6 +1307,8 @@ G_t^\lambda-v(S_t)=\sum_{j=0}^{T-t-1}(\gamma\lambda)^j\delta_{t+j}
 $$
 
 At zero use one step. At one recover the complete return minus the current estimate.
+
+![C · Combine TD errors](images/rl/schemas/rl--096--c-combine-td-errors.svg)
 
 ---
 
@@ -1267,7 +1340,7 @@ Count $n$ per pair. A rate of $1/n$ satisfies both conditions. The lab's constan
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## E · Preserve reward rankings
 
@@ -1278,6 +1351,8 @@ $$
 $$
 
 With zero terminal potentials, every complete path from the same start receives the same shift.
+
+![E · Preserve reward rankings](images/rl/schemas/rl--099--e-preserve-reward-rankings.svg)
 
 ---
 
@@ -1309,7 +1384,7 @@ A baseline fixed given the state factors out. Earlier rewards also cancel when c
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width diagram  -->
 
 ## H · Critic bias can reverse the update
 
@@ -1318,6 +1393,8 @@ Write $e=v-V^\pi$. The conditional TD error differs from advantage by $\gamma\ma
 Current-state error cancels in the mean actor signal. Next-state error can depend on the action.
 
 Underestimate Fork by 0.5. The Start signal becomes $0.0625-0.9(0.5)(0.5)(0.5)=-0.05$.
+
+![H · Critic bias can reverse the update](images/rl/schemas/rl--102--h-critic-bias-can-reverse-the-update.svg)
 
 ---
 
