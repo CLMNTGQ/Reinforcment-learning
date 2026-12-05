@@ -3327,7 +3327,7 @@ section.side-art &gt; h1 { font-size:54px; }
 <p><img src="images/rl/schemas/rl--041--same-episode-different-targets.svg" alt="Same episode, different targets" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="48" data-paginate="true" data-class="full-width" data-header="[5] — Monte Carlo and temporal-difference learning" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="48" data-paginate="true" data-class="concept image-right diagram" data-header="[5] — Monte Carlo and temporal-difference learning" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -3353,7 +3353,7 @@ section.full-width.side-art { padding-right:var(--frame-right); }
 section.side-art &gt; p:first-of-type { position:absolute; inset:0 0 0 auto; width:30%; margin:0; }
 section.side-art &gt; p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
 section.side-art &gt; h1 { font-size:54px; }
-" lang="C" class="full-width" data-marpit-pagination="48" style="--paginate:true;--class:full-width;--header:[5] — Monte Carlo and temporal-difference learning;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+" lang="C" class="concept image-right diagram" data-marpit-pagination="48" style="--paginate:true;--class:concept image-right diagram;--header:[5] — Monte Carlo and temporal-difference learning;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -3382,12 +3382,14 @@ section.side-art &gt; h1 { font-size:54px; }
 ;" data-marpit-pagination-total="122">
 <header>[5] — Monte Carlo and temporal-difference learning</header>
 
+<p><img src="images/rl/illustrations/learning-rate.webp" alt="Robotics illustration for What does a learning rate remember?" /></p>
 <h2 id="what-does-a-learning-rate-remember">What does a learning rate remember?</h2>
 <p>For a fixed target <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi></mrow><annotation encoding="application/x-tex">Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span>, each update leaves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">1-\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> of the previous error.</p>
 <p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">V=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">Y=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\alpha=0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span>, two updates give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, then <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.5</mn></mrow><annotation encoding="application/x-tex">2.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.5</span></span></span></span>.</p>
 <blockquote>
 <p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, what happens if the next sampled target is zero?</p>
 </blockquote>
+<p><img src="images/rl/schemas/learning-rate.svg" alt="What does a learning rate remember? — worked example" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="49" data-paginate="true" data-class="full-width diagram" data-header="[5] — Monte Carlo and temporal-difference learning" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
@@ -4508,7 +4510,7 @@ section.side-art &gt; h1 { font-size:54px; }
 <p>A path requiring four independent choices of probability 0.05 occurs with probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.05</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">0.05^4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span>.</p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="65" data-paginate="true" data-class="full-width" data-header="[7] — Exploration and reward design" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="65" data-paginate="true" data-class="concept image-right diagram" data-header="[7] — Exploration and reward design" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -4534,7 +4536,7 @@ section.full-width.side-art { padding-right:var(--frame-right); }
 section.side-art &gt; p:first-of-type { position:absolute; inset:0 0 0 auto; width:30%; margin:0; }
 section.side-art &gt; p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
 section.side-art &gt; h1 { font-size:54px; }
-" lang="C" class="full-width" data-marpit-pagination="65" style="--paginate:true;--class:full-width;--header:[7] — Exploration and reward design;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+" lang="C" class="concept image-right diagram" data-marpit-pagination="65" style="--paginate:true;--class:concept image-right diagram;--header:[7] — Exploration and reward design;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -4563,15 +4565,17 @@ section.side-art &gt; h1 { font-size:54px; }
 ;" data-marpit-pagination-total="122">
 <header>[7] — Exploration and reward design</header>
 
+<p><img src="images/rl/illustrations/reward-components.webp" alt="Robotics illustration for Inspect the reward components" /></p>
 <h2 id="inspect-the-reward-components">Inspect the reward components</h2>
 <p>A robot earns one point every time it scans a tile. Scanning the same tile three times earns three points under this rule.</p>
 <p>Now award a point only for the first valid scan of each tile. The same trajectory earns one point.</p>
 <blockquote>
 <p>What must the state record for the new reward to be Markov?</p>
 </blockquote>
+<p><img src="images/rl/schemas/reward-components.svg" alt="Inspect the reward components — worked example" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="66" data-paginate="true" data-class="full-width" data-header="[7] — Exploration and reward design" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="66" data-paginate="true" data-class="concept image-right diagram" data-header="[7] — Exploration and reward design" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -4597,7 +4601,7 @@ section.full-width.side-art { padding-right:var(--frame-right); }
 section.side-art &gt; p:first-of-type { position:absolute; inset:0 0 0 auto; width:30%; margin:0; }
 section.side-art &gt; p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
 section.side-art &gt; h1 { font-size:54px; }
-" lang="C" class="full-width" data-marpit-pagination="66" style="--paginate:true;--class:full-width;--header:[7] — Exploration and reward design;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+" lang="C" class="concept image-right diagram" data-marpit-pagination="66" style="--paginate:true;--class:concept image-right diagram;--header:[7] — Exploration and reward design;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -4626,12 +4630,14 @@ section.side-art &gt; h1 { font-size:54px; }
 ;" data-marpit-pagination-total="122">
 <header>[7] — Exploration and reward design</header>
 
+<p><img src="images/rl/illustrations/exploration-diagnosis.webp" alt="Robotics illustration for Separate exploration from reward design" /></p>
 <h2 id="separate-exploration-from-reward-design">Separate exploration from reward design</h2>
 <p>If the agent never reaches a new tile, inspect visitation before changing the reward.</p>
 <p>If it reaches new tiles but prefers repeating scans, compare the rewards assigned to both trajectories.</p>
 <blockquote>
 <p>For each failure, propose one change and one measurement that would test it.</p>
 </blockquote>
+<p><img src="images/rl/schemas/exploration-diagnosis.svg" alt="Separate exploration from reward design — worked example" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="67" data-paginate="true" data-class="full-width diagram" data-header="[7] — Exploration and reward design" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
@@ -5130,7 +5136,7 @@ section.side-art &gt; h1 { font-size:54px; }
 <p><img src="images/rl/schemas/rl--061--count-independent-training-runs.svg" alt="Count independent training runs" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="74" data-paginate="true" data-class="full-width" data-header="[8] — Evaluating a reinforcement learning agent" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="74" data-paginate="true" data-class="concept image-right diagram" data-header="[8] — Evaluating a reinforcement learning agent" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -5156,7 +5162,7 @@ section.full-width.side-art { padding-right:var(--frame-right); }
 section.side-art &gt; p:first-of-type { position:absolute; inset:0 0 0 auto; width:30%; margin:0; }
 section.side-art &gt; p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
 section.side-art &gt; h1 { font-size:54px; }
-" lang="C" class="full-width" data-marpit-pagination="74" style="--paginate:true;--class:full-width;--header:[8] — Evaluating a reinforcement learning agent;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+" lang="C" class="concept image-right diagram" data-marpit-pagination="74" style="--paginate:true;--class:concept image-right diagram;--header:[8] — Evaluating a reinforcement learning agent;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -5185,12 +5191,14 @@ section.side-art &gt; h1 { font-size:54px; }
 ;" data-marpit-pagination-total="122">
 <header>[8] — Evaluating a reinforcement learning agent</header>
 
+<p><img src="images/rl/illustrations/paired-evaluation.webp" alt="Robotics illustration for Compare policies at the same budget" /></p>
 <h2 id="compare-policies-at-the-same-budget">Compare policies at the same budget</h2>
 <p>Train both learners for the same number of environment interactions. Freeze each policy and evaluate both on the same held-out scenarios.</p>
 <p>For each independent training pair, compute the difference between their mean evaluation returns.</p>
 <blockquote>
 <p>Why can comparing the best run of each learner give a different answer?</p>
 </blockquote>
+<p><img src="images/rl/schemas/paired-evaluation.svg" alt="Compare policies at the same budget — worked example" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="75" data-paginate="true" data-class="full-width diagram" data-header="[8] — Evaluating a reinforcement learning agent" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
@@ -6867,7 +6875,7 @@ section.side-art &gt; h1 { font-size:54px; }
 <h1 id="11-actor%E2%80%93critic-methods">11. Actor–critic methods</h1>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="99" data-paginate="true" data-class="full-width" data-header="[11] — Actor–critic methods" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="99" data-paginate="true" data-class="concept image-right diagram" data-header="[11] — Actor–critic methods" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -6893,7 +6901,7 @@ section.full-width.side-art { padding-right:var(--frame-right); }
 section.side-art &gt; p:first-of-type { position:absolute; inset:0 0 0 auto; width:30%; margin:0; }
 section.side-art &gt; p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
 section.side-art &gt; h1 { font-size:54px; }
-" lang="C" class="full-width" data-marpit-pagination="99" style="--paginate:true;--class:full-width;--header:[11] — Actor–critic methods;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+" lang="C" class="concept image-right diagram" data-marpit-pagination="99" style="--paginate:true;--class:concept image-right diagram;--header:[11] — Actor–critic methods;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -6922,12 +6930,14 @@ section.side-art &gt; h1 { font-size:54px; }
 ;" data-marpit-pagination-total="122">
 <header>[11] — Actor–critic methods</header>
 
+<p><img src="images/rl/illustrations/learned-advantage.webp" alt="Robotics illustration for From a return to a learned advantage" /></p>
 <h2 id="from-a-return-to-a-learned-advantage">From a return to a learned advantage</h2>
 <p>REINFORCE weights the policy score by a sampled return, optionally centered by a state baseline.</p>
 <p>An actor–critic method can use the one-step TD error instead. The critic predicts the rest of the return, so the actor can update before the episode ends.</p>
 <blockquote>
 <p>Which estimate can change the direction of the update if the critic is inaccurate?</p>
 </blockquote>
+<p><img src="images/rl/schemas/learned-advantage.svg" alt="From a return to a learned advantage — worked example" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="100" data-paginate="true" data-class="full-width diagram" data-header="[11] — Actor–critic methods" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
@@ -7054,7 +7064,7 @@ section.side-art &gt; h1 { font-size:54px; }
 <p><img src="images/rl/schemas/rl--084--why-does-the-sign-matter.svg" alt="Why does the sign matter?" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="102" data-paginate="true" data-class="full-width" data-header="[11] — Actor–critic methods" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="102" data-paginate="true" data-class="concept image-right diagram" data-header="[11] — Actor–critic methods" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -7080,7 +7090,7 @@ section.full-width.side-art { padding-right:var(--frame-right); }
 section.side-art &gt; p:first-of-type { position:absolute; inset:0 0 0 auto; width:30%; margin:0; }
 section.side-art &gt; p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
 section.side-art &gt; h1 { font-size:54px; }
-" lang="C" class="full-width" data-marpit-pagination="102" style="--paginate:true;--class:full-width;--header:[11] — Actor–critic methods;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
+" lang="C" class="concept image-right diagram" data-marpit-pagination="102" style="--paginate:true;--class:concept image-right diagram;--header:[11] — Actor–critic methods;--footer:43.1240° N · 5.9280° E;--theme:deftech3;--style:section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
 section.full-width { display:flex; flex-direction:column; justify-content:center; align-items:stretch; padding:86px 44px 72px; text-align:left; font-size:24px; }
 section.full-width:is(.accent-band,.takeaway,.objectives) { justify-content:flex-start; padding-top:88px; }
 section.full-width &gt; :is(h1,h2,h3):first-of-type { margin-top:0; }
@@ -7109,12 +7119,14 @@ section.side-art &gt; h1 { font-size:54px; }
 ;" data-marpit-pagination-total="122">
 <header>[11] — Actor–critic methods</header>
 
+<p><img src="images/rl/illustrations/critic-sign.webp" alt="Robotics illustration for When the critic changes the sign" /></p>
 <h2 id="when-the-critic-changes-the-sign">When the critic changes the sign</h2>
 <p>Keep <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\gamma=0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.9</span></span></span></span>, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>w</mi></msub><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow><mo stretchy="false">)</mo><mo>=</mo><mn>2.125</mn></mrow><annotation encoding="application/x-tex">V_w(\mathrm{Start})=2.125</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathrm">Start</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.125</span></span></span></span>.</p>
 <p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>w</mi></msub><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false">)</mo><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">V_w(\mathrm{Fork})=2.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathrm">Fork</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.5</span></span></span></span>, the TD error for waiting is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.125</mn></mrow><annotation encoding="application/x-tex">+0.125</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">0.125</span></span></span></span>. With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>w</mi></msub><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">V_w(\mathrm{Fork})=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathrm">Fork</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, it is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.325</mn></mrow><annotation encoding="application/x-tex">-0.325</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.325</span></span></span></span>.</p>
 <blockquote>
 <p>The action and transition are identical. Why does the actor now learn to wait less often?</p>
 </blockquote>
+<p><img src="images/rl/schemas/critic-sign.svg" alt="When the critic changes the sign — worked example" /></p>
 <footer>43.1240° N · 5.9280° E</footer>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="103" data-paginate="true" data-class="full-width" data-header="[11] — Actor–critic methods" data-footer="43.1240° N · 5.9280° E" data-theme="deftech3" data-style="section { --frame-right:calc(30% + 44px); --deftech-author:&quot;&quot;; }
