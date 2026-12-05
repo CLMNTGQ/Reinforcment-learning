@@ -694,6 +694,18 @@ Forward TD updates Start to $1+0.5(1.8-1)=1.4$.
 
 ---
 
+<!-- _class: full-width -->
+
+## What does a learning rate remember?
+
+For a fixed target $Y$, each update leaves $1-\alpha$ of the previous error.
+
+With $V=1$, $Y=3$, and $\alpha=0.5$, two updates give $2$, then $2.5$.
+
+> With $\alpha=1$, what happens if the next sampled target is zero?
+
+---
+
 <!-- _class: full-width diagram  -->
 
 ## What ended the episode?
@@ -892,6 +904,30 @@ A path requiring four independent choices of probability 0.05 occurs with probab
 
 ---
 
+<!-- _class: full-width -->
+
+## Inspect the reward components
+
+A robot earns one point every time it scans a tile. Scanning the same tile three times earns three points under this rule.
+
+Now award a point only for the first valid scan of each tile. The same trajectory earns one point.
+
+> What must the state record for the new reward to be Markov?
+
+---
+
+<!-- _class: full-width -->
+
+## Separate exploration from reward design
+
+If the agent never reaches a new tile, inspect visitation before changing the reward.
+
+If it reaches new tiles but prefers repeating scans, compare the rewards assigned to both trajectories.
+
+> For each failure, propose one change and one measurement that would test it.
+
+---
+
 <!-- _class: full-width diagram  -->
 
 ## Application · Count information once
@@ -975,6 +1011,18 @@ More episodes $K$ sharpen the estimate for a policy. More runs $M$ reveal traini
 Three policies tested 100 times each still give only three independent fits.
 
 ![Count independent training runs](images/rl/schemas/rl--061--count-independent-training-runs.svg)
+
+---
+
+<!-- _class: full-width -->
+
+## Compare policies at the same budget
+
+Train both learners for the same number of environment interactions. Freeze each policy and evaluate both on the same held-out scenarios.
+
+For each independent training pair, compute the difference between their mean evaluation returns.
+
+> Why can comparing the best run of each learner give a different answer?
 
 ---
 
@@ -1284,6 +1332,18 @@ Day 3
 
 ---
 
+<!-- _class: full-width -->
+
+## From a return to a learned advantage
+
+REINFORCE weights the policy score by a sampled return, optionally centered by a state baseline.
+
+An actor–critic method can use the one-step TD error instead. The critic predicts the rest of the return, so the actor can update before the episode ends.
+
+> Which estimate can change the direction of the update if the critic is inaccurate?
+
+---
+
 <!-- _class: full-width diagram  -->
 
 ## One transition, two updates
@@ -1311,6 +1371,18 @@ After waiting, $\delta=0+0.9(2.5)-2.125=0.125$.
 The score is $0.5$. With actor step size 0.1 the wait logit rises by 0.00625.
 
 ![Why does the sign matter?](images/rl/schemas/rl--084--why-does-the-sign-matter.svg)
+
+---
+
+<!-- _class: full-width -->
+
+## When the critic changes the sign
+
+Keep $r=0$, $\gamma=0.9$, and $V_w(\mathrm{Start})=2.125$.
+
+With $V_w(\mathrm{Fork})=2.5$, the TD error for waiting is $+0.125$. With $V_w(\mathrm{Fork})=2$, it is $-0.325$.
+
+> The action and transition are identical. Why does the actor now learn to wait less often?
 
 ---
 
