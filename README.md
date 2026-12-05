@@ -1,13 +1,24 @@
-# Reinforcement Learning — Foundations and Practice
+# Reinforcement Learning: Foundations and Practice
 
-[Full course](reinforcement-learning-course.md) · [Mathematical appendix](reinforcement-learning-course.md#mathematical-appendix)
+**[Read the course online](https://clmntgq.github.io/Reinforcment-learning/course/)**
 
-## Course website
+**[Open the presentation in your browser](https://clmntgq.github.io/Reinforcment-learning/reinforcement-learning.html)**
 
-With Node 22, run `npm ci` then `npm run dev`. Edit the root course Markdown and restart the dev server to refresh the generated page.
+A 24-hour introduction to reinforcement learning for engineering students. Start with a simple decision game, then use Python to plan, learn from experience, and compare policies. A temperature survey by two drones illustrates how to model a sequential decision.
 
-Pushes to main build the DEFTECH Starlight site. Select GitHub Actions under Settings → Pages to enable publication, then run **Build and publish course**. Once deployed, [read the course online](https://clmntgq.github.io/Reinforcment-learning/course/).
+## What you’ll learn
 
-## Presentation
+- Balance exploration and exploitation in multi-armed bandits.
+- Formulate Markov decision processes and use Bellman equations to evaluate and improve policies.
+- Learn from sampled experience with Monte Carlo methods, temporal-difference learning, SARSA, and Q-learning.
+- Compare deep Q-networks, policy gradients, and actor–critic methods, and evaluate agents across independent runs.
 
-Pushes to `main` regenerate the [HTML presentation](reinforcement-learning.html) from the [Marp slides](reinforcement-learning-slides.md) and `deftech3.css`. Open the HTML locally from the repository root or [view the slides once Pages is enabled](https://clmntgq.github.io/Reinforcment-learning/reinforcement-learning.html).
+The course combines worked examples, CPU-only Python labs, and an experimental review. Basic Python, linear algebra, calculus, and probability are recommended. The optional appendix develops the mathematics in more detail.
+
+## Course materials
+
+- [Full course notes](reinforcement-learning-course.md)
+- [Mathematical appendix](reinforcement-learning-course.md#mathematical-appendix)
+- [Slide source](reinforcement-learning-slides.md)
+- [HTML slide file](reinforcement-learning.html)
+- [Marp theme](deftech3.css)

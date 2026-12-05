@@ -24,21 +24,16 @@ style: |
   section.concept.watermark > p:first-of-type:has(> img:only-child) { inset:80px 0 66px; width:100%; opacity:1; z-index:-1; }
   section.concept.watermark > :is(p,ul,ol,h1,h2,h3,blockquote), section.concept.watermark strong { color:#fff; }
   section { --deftech-course: "Reinforcement Learning · Foundations and Practice"; }
-  section.full-width { font-size: 28px; }
-  section.full-width > h2 { font-size: 42px; }
-  section.full-width pre { font-size: 22px; }
-  section.full-width.diagram { font-size:23px; line-height:1.28; justify-content:center; }
-  section.full-width.diagram > h2 { font-size:38px; margin:0 0 10px; }
-  section.diagram > :is(p,blockquote,div) { margin:4px 0; }
+  section.full-width:has(> h2) { justify-content:flex-start; padding-top:88px; }
+  section.full-width > h2:first-of-type { font-size:40px; margin:0 0 16px; }
+  section.full-width:has(> h2) > p { font-size:24px; line-height:1.32; margin:0 0 14px; }
+  section.full-width.diagram > p:has(> img:only-child) { flex:1 1 0; min-height:0; margin:10px 0; }
+  section.full-width.diagram img { display:block; width:100%; height:100%; object-fit:contain; }
   section.diagram .katex-display { margin:0.18em 0; }
-  section.diagram img { display:block; width:850px; margin:4px auto 0; }
-  section.full-width.side-art { --art-width:361px; --frame-right:calc(var(--art-width) + 32px); padding-right:var(--frame-right); }
-  section.side-art > p:first-of-type:has(> img) { position:absolute; inset:0 0 0 auto; width:var(--art-width); margin:0; }
+  section.full-width.side-art { padding-right:var(--frame-right); }
+  section.side-art > p:first-of-type { position:absolute; inset:0 0 0 auto; width:30%; margin:0; }
   section.side-art > p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
-  section.side-art > :is(header, footer) { right:var(--frame-right); }
   section.side-art > h1 { font-size:54px; }
-  section.side-art.diagram > p:first-of-type img { margin:0; }
-  section.side-art.diagram > p:last-of-type img { width:100%; height:235px; object-fit:contain; }
 ---
 
 <!-- _class: full-width side-art -->
@@ -103,7 +98,7 @@ Day 1
 
 ---
 
-<!-- _class: full-width side-art  -->
+<!-- _class: concept image-right  -->
 
 ![A gripper poised over three buttons](images/rl/illustrations/006-buttons.webp)
 
@@ -117,7 +112,7 @@ After trying each once, you have observed 1, 0 and 0.
 
 ---
 
-<!-- _class: full-width side-art diagram  -->
+<!-- _class: concept image-right diagram  -->
 
 ![Only the selected button lights up](images/rl/illustrations/007-feedback.webp)
 
@@ -135,7 +130,7 @@ In a stationary bandit the payout laws stay fixed across turns.
 
 ---
 
-<!-- _class: full-width side-art  -->
+<!-- _class: concept image-right  -->
 
 ![Separate token collections for each arm](images/rl/illustrations/008-estimates.webp)
 
@@ -151,7 +146,7 @@ After $1,0,1$ the mean is $2/3$. A zero changes it to $2/3+(0-2/3)/4=1/2$.
 
 ---
 
-<!-- _class: full-width side-art diagram  -->
+<!-- _class: concept image-right diagram  -->
 
 ![Three buttons and a random selector](images/rl/illustrations/009-exploration.webp)
 
@@ -169,7 +164,7 @@ For three arms and $\epsilon=0.15$, the greedy arm gets 90% of choices. Each oth
 
 ---
 
-<!-- _class: full-width side-art  -->
+<!-- _class: concept image-right  -->
 
 ![A repeatedly pressed button shows wear](images/rl/illustrations/010-early-luck.webp)
 
@@ -218,7 +213,7 @@ Day 1
 
 ---
 
-<!-- _class: full-width side-art diagram -->
+<!-- _class: concept image-right diagram -->
 
 ![Two coins now or another choice between three coins and a gamble](images/rl/illustrations/014-second-choice.webp)
 
@@ -236,7 +231,7 @@ All choices except waiting end the game.
 
 ---
 
-<!-- _class: full-width side-art -->
+<!-- _class: concept image-right -->
 
 ![Same marble position with a hidden stop raised or lowered](images/rl/illustrations/015-hidden-stop.webp)
 
@@ -252,7 +247,7 @@ An **observation** is what the agent receives. Missing time or a hidden regime c
 
 ---
 
-<!-- _class: full-width side-art -->
+<!-- _class: concept image-right -->
 
 ![Two entry funnels and three reward bins on a Galton board](images/rl/illustrations/016-galton.webp)
 
@@ -266,7 +261,7 @@ The policy $\pi(a\mid s)$ describes choices. The objective $J(\pi)=\mathbb E_\pi
 
 ---
 
-<!-- _class: full-width side-art diagram -->
+<!-- _class: concept image-right diagram -->
 
 ![Two coins immediately or three after one turn, marked by an hourglass](images/rl/illustrations/017-discounted-return.webp)
 
@@ -286,7 +281,7 @@ Waiting and gambling yields $7.2$ or $-1.8$, with mean $1.8$.
 
 ---
 
-<!-- _class: full-width side-art diagram  -->
+<!-- _class: concept image-right diagram  -->
 
 ![One turn favors two coins now, two turns favor three later](images/rl/illustrations/018-deadline.webp)
 
@@ -302,7 +297,7 @@ With one decision remaining, cash out. With two and $\gamma=0.9$, wait and take 
 
 ---
 
-<!-- _class: full-width side-art  -->
+<!-- _class: concept image-right  -->
 
 ![Clouds obscure one of two thermal survey zones](images/rl/illustrations/019-survey.webp)
 
@@ -349,7 +344,7 @@ Day 1
 
 ---
 
-<!-- _class: full-width side-art diagram -->
+<!-- _class: concept image-right diagram -->
 
 ![Different choices at the same station](images/rl/illustrations/023-bellman.webp)
 
@@ -365,7 +360,7 @@ $Q^\pi(s,a)$ fixes the first action and follows $\pi$ thereafter.
 
 ---
 
-<!-- _class: full-width side-art diagram -->
+<!-- _class: concept image-right diagram -->
 
 ![Unequal sectors weight the two actions](images/rl/illustrations/024-bellman.webp)
 
@@ -383,7 +378,7 @@ Advantage $A^\pi=Q^\pi-V^\pi$ measures the gain over the policy average. Here th
 
 ---
 
-<!-- _class: full-width side-art diagram -->
+<!-- _class: concept image-right diagram -->
 
 ![Possible landings after one glider launch](images/rl/illustrations/025-bellman.webp)
 
@@ -403,7 +398,7 @@ Terminal continuation is zero.
 
 ---
 
-<!-- _class: full-width side-art diagram -->
+<!-- _class: concept image-right diagram -->
 
 ![Guaranteed coins or a concealed gamble](images/rl/illustrations/026-bellman.webp)
 
@@ -421,7 +416,7 @@ At Fork, $\max(3,2)=3$. Choosing after seeing the gamble would value the turn at
 
 ---
 
-<!-- _class: full-width side-art diagram -->
+<!-- _class: concept image-right diagram -->
 
 ![Routes before and after policy improvement](images/rl/illustrations/027-bellman.webp)
 
@@ -470,7 +465,7 @@ Day 1
 
 ---
 
-<!-- _class: full-width side-art diagram  -->
+<!-- _class: concept image-right diagram  -->
 
 ![Two routes near a pit](images/rl/illustrations/031-planning.webp)
 
@@ -488,7 +483,7 @@ With probability 0.2 a random direction replaces the request. Walls keep the pla
 
 ---
 
-<!-- _class: full-width side-art  -->
+<!-- _class: concept image-right  -->
 
 ![Evaluating fixed directions on a grid](images/rl/illustrations/032-planning.webp)
 
@@ -506,7 +501,7 @@ Policy iteration alternates exact evaluation and greedy improvement.
 
 ---
 
-<!-- _class: full-width side-art diagram  -->
+<!-- _class: concept image-right diagram  -->
 
 ![Value spreads backward from the goal](images/rl/illustrations/033-planning.webp)
 
