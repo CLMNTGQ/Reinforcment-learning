@@ -349,7 +349,9 @@ Day 1
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram -->
+
+![Different choices at the same station](images/rl/illustrations/023-bellman.webp)
 
 ## Why does a state have several values?
 
@@ -363,7 +365,9 @@ $Q^\pi(s,a)$ fixes the first action and follows $\pi$ thereafter.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram -->
+
+![Unequal sectors weight the two actions](images/rl/illustrations/024-bellman.webp)
 
 ## Average over choices
 
@@ -379,7 +383,9 @@ Advantage $A^\pi=Q^\pi-V^\pi$ measures the gain over the policy average. Here th
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram -->
+
+![Possible landings after one glider launch](images/rl/illustrations/025-bellman.webp)
 
 ## Average over consequences
 
@@ -397,7 +403,9 @@ Terminal continuation is zero.
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram -->
+
+![Guaranteed coins or a concealed gamble](images/rl/illustrations/026-bellman.webp)
 
 ## Where does the maximum belong?
 
@@ -413,7 +421,9 @@ At Fork, $\max(3,2)=3$. Choosing after seeing the gamble would value the turn at
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram -->
+
+![Routes before and after policy improvement](images/rl/illustrations/027-bellman.webp)
 
 ## Lab · Evaluate and improve
 
