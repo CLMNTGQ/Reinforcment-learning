@@ -32,10 +32,17 @@ style: |
   section.diagram > :is(p,blockquote,div) { margin:4px 0; }
   section.diagram .katex-display { margin:0.18em 0; }
   section.diagram img { display:block; width:850px; margin:4px auto 0; }
+  section.full-width.side-art { --art-width:361px; --frame-right:calc(var(--art-width) + 32px); padding-right:var(--frame-right); }
+  section.side-art > p:first-of-type:has(> img) { position:absolute; inset:0 0 0 auto; width:var(--art-width); margin:0; }
+  section.side-art > p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
+  section.side-art > :is(header, footer) { right:var(--frame-right); }
+  section.side-art > h1 { font-size:54px; }
 ---
 
-<!-- _class: full-width -->
+<!-- _class: full-width side-art -->
 <!-- _paginate: false -->
+
+![Research drones above Toulon Bay at sunset](images/rl/illustrations/001-cover.webp)
 
 # Reinforcement Learning
 # Foundations and Practice
