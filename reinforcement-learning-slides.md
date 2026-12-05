@@ -254,7 +254,9 @@ The policy $\pi(a\mid s)$ describes choices. The objective $J(\pi)=\mathbb E_\pi
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram -->
+
+![Two coins immediately or three after one turn, marked by an hourglass](images/rl/illustrations/017-discounted-return.webp)
 
 ## Reward today, return from today
 
