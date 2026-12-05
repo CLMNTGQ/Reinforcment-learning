@@ -37,6 +37,8 @@ style: |
   section.side-art > p:first-of-type img { display:block; width:100%; height:100%; object-fit:cover; }
   section.side-art > :is(header, footer) { right:var(--frame-right); }
   section.side-art > h1 { font-size:54px; }
+  section.side-art.diagram > p:first-of-type img { margin:0; }
+  section.side-art.diagram > p:last-of-type img { width:100%; height:235px; object-fit:contain; }
 ---
 
 <!-- _class: full-width side-art -->
@@ -204,7 +206,9 @@ Day 1
 
 ---
 
-<!-- _class: full-width diagram  -->
+<!-- _class: full-width side-art diagram -->
+
+![Two coins now or another choice between three coins and a gamble](images/rl/illustrations/014-second-choice.webp)
 
 ## Two points now or another turn?
 
@@ -220,7 +224,9 @@ All choices except waiting end the game.
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width side-art -->
+
+![Same marble position with a hidden stop raised or lowered](images/rl/illustrations/015-hidden-stop.webp)
 
 ## What makes a state sufficient?
 
@@ -234,7 +240,9 @@ An **observation** is what the agent receives. Missing time or a hidden regime c
 
 ---
 
-<!-- _class: full-width  -->
+<!-- _class: full-width side-art -->
+
+![Two entry funnels and three reward bins on a Galton board](images/rl/illustrations/016-galton.webp)
 
 ## Specify the decision problem
 
