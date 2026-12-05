@@ -50,6 +50,15 @@ style: |
 
 ---
 
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 00 — Course roadmap](images/rl/transitions/00.webp)
+
+---
+
 <!-- _class: full-width side-art -->
 <!-- header: "[0] — Course roadmap" -->
 
@@ -86,6 +95,15 @@ Run the Python cells of `reinforcement-learning-course.md` in order. Slide excer
 Keep a baseline, an annotated episode and a comparison across training runs.
 
 Assessment · individual MCQ and team review. Proofs in A–H are optional.
+
+---
+
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 01 — Learning through interaction](images/rl/transitions/01.webp)
 
 ---
 
@@ -201,6 +219,15 @@ An estimate is 0.8 after 99 trials. The next reward is 0. Compare the sample mea
 <!--
 The sample mean becomes 0.792. The constant-step estimate becomes 0.64. The latter responds more quickly to recent evidence and also fluctuates more when the distribution is stable.
 -->
+
+---
+
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 02 — Sequential decisions and Markov decision processes](images/rl/transitions/02.webp)
 
 ---
 
@@ -335,6 +362,15 @@ The shelf is empty in both. In one history five orders are due tomorrow. In the 
 
 ---
 
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 03 — Value functions and Bellman equations](images/rl/transitions/03.webp)
+
+---
+
 <!-- _class: full-width -->
 <!-- header: "[3] — Value functions and Bellman equations" -->
 
@@ -453,6 +489,15 @@ Someone values Fork at $0.4\max(8,3)+0.6\max(-2,3)=5$. What information has this
 <!--
 It lets the player see the gamble result before deciding whether to gamble. In the stated game, the best expected value is $\max(0.4(8)+0.6(-2),3)=3$.
 -->
+
+---
+
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 04 — Planning with a known model](images/rl/transitions/04.webp)
 
 ---
 
@@ -587,6 +632,15 @@ assert np.allclose(evaluate_exact(policy, P, R), v_star)
 
 ---
 
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 05 — Monte Carlo and temporal-difference learning](images/rl/transitions/05.webp)
+
+---
+
 <!-- _class: full-width -->
 <!-- header: "[5] — Monte Carlo and temporal-difference learning" -->
 
@@ -675,6 +729,15 @@ Construct a two-step target using two observed rewards and one value estimate. W
 <!--
 The target is $R_{t+1}+\gamma R_{t+2}+\gamma^2V(S_{t+2})$. If the second reward ends the task, the final term vanishes. This is an example of an $n$-step return.
 -->
+
+---
+
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 06 — Learning to act with SARSA and Q-learning](images/rl/transitions/06.webp)
 
 ---
 
@@ -787,6 +850,15 @@ Every estimate is 0.5 too low. Both greedy policies select action 1. Conversely,
 
 ---
 
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 07 — Exploration and reward design](images/rl/transitions/07.webp)
+
+---
+
 <!-- _class: full-width -->
 <!-- header: "[7] — Exploration and reward design" -->
 
@@ -857,6 +929,15 @@ One team reports zero visits to an important state. Another reaches it reliably 
 <!--
 For the first, increase exploration while keeping the reward fixed and compare visit counts. For the second, calculate the discounted returns of completing and collecting the bonus repeatedly. Remove the bonus in a second run and compare completion rates under the same evaluation metric.
 -->
+
+---
+
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 08 — Evaluating a reinforcement learning agent](images/rl/transitions/08.webp)
 
 ---
 
@@ -944,6 +1025,15 @@ Across four independent runs, method A minus method B yields $[0.10,0.08,-0.06,0
 <!--
 The mean difference is 0.03. Two runs favor A, one favors B and one ties. The direction varies, and four observations support only a limited claim. Show the individual differences and examine the negative case.
 -->
+
+---
+
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 09 — From Q-tables to deep Q-networks](images/rl/transitions/09.webp)
 
 ---
 
@@ -1058,6 +1148,15 @@ Only the pair $(-1,-1)$ has maximum −1. The other three pairs have maximum +1.
 
 ---
 
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 10 — Learning a policy directly](images/rl/transitions/10.webp)
+
+---
+
 <!-- _class: full-width -->
 <!-- header: "[10] — Learning a policy directly" -->
 
@@ -1167,6 +1266,15 @@ It becomes $0.25[0.5(2.5)-2]=-0.1875$. Waiting becomes less attractive. The obje
 
 ---
 
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 11 — Actor–critic methods](images/rl/transitions/11.webp)
+
+---
+
 <!-- _class: full-width -->
 <!-- header: "[11] — Actor–critic methods" -->
 
@@ -1243,6 +1351,15 @@ Two implementations both learn a state value. The first updates the actor using 
 <!--
 The first needs the complete reward-to-go and uses the value at the current state for centering. The second uses the next state's estimated value and can update after one transition. A poor next-state estimate can bias its actor signal.
 -->
+
+---
+
+<!-- _class: transition-chapitre -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg cover Chapter 12 — Experimental review and assessment](images/rl/transitions/12.webp)
 
 ---
 
