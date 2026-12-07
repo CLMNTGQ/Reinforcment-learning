@@ -12,18 +12,6 @@ const projection = [
   (east[1] - south[1]) / (2 * halfHeight),
 ];
 
-function project(x, y) {
-  const [a, b, c, d] = projection;
-  return [a * x + c * y, b * x + d * y];
-}
-const palette = {
-  start: ['#51465f', '#353047', '#5f526c'],
-  safe: ['#51465f', '#353047', '#5f526c'],
-  ice: ['#a46cf0', '#664192', '#d6adff'],
-  pit: ['#251e37', '#181326', '#5f526c'],
-  goal: ['#594444', '#392d38', '#98754f'],
-};
-
 function polygon(ctx, points, fill, stroke) {
   ctx.beginPath();
   points.forEach(([x, y], index) => {
@@ -45,10 +33,10 @@ function diamond(w, h, y = 0) {
   return [[0, y - h], [w, y], [0, y + h], [-w, y]];
 }
 
-function tileSurface(ctx, type) {
+function tileSurface(ctx, type, theme) {
   const w = halfWidth - 2;
   const h = halfHeight - 2;
-  const [light, dark, edge] = palette[type];
+  const [light, dark, edge] = (theme[type] ?? theme.safe);
   const gradient = ctx.createLinearGradient(-w, -h, w, h);
   gradient.addColorStop(0, light);
   gradient.addColorStop(1, dark);
@@ -57,10 +45,10 @@ function tileSurface(ctx, type) {
   if (type === 'pit') {
     const [top, right, bottom, left] = diamond(w - 15, h - 9);
     const floor = [0, 15];
-    polygon(ctx, [top, right, bottom, left], '#0c0915');
-    polygon(ctx, [left, top, floor, [left[0] + 16, 14]], '#3b304c');
-    polygon(ctx, [top, right, [right[0] - 16, 14], floor], '#21182f');
-    polygon(ctx, [left, top, right, bottom], null, '#7c6b90');
+    polygon(ctx, [top, right, bottom, left], dark);
+    polygon(ctx, [left, top, floor, [left[0] + 16, 14]], light);
+    polygon(ctx, [top, right, [right[0] - 16, 14], floor], theme.wall);
+    polygon(ctx, [left, top, right, bottom], null, edge);
     return;
   }
 
@@ -68,16 +56,20 @@ function tileSurface(ctx, type) {
     ctx.save();
     ctx.lineWidth = 3;
     if (type === 'start') ctx.setLineDash([13, 6]);
-    polygon(ctx, diamond(w - 12, h - 7), null, '#f5b74d');
+    polygon(ctx, diamond(w - 12, h - 7), null, theme.mark);
     ctx.restore();
   } else {
     polygon(ctx, diamond(w - 7, h - 5), null, edge);
   }
 
-  if (type === 'ice') {
+  if (type === 'ice' && theme.id === 'sim') {
+    for (let x = -24; x <= 24; x += 16) {
+      polygon(ctx, [[x - 23, 12], [x + 23, -12], [x + 27, -10], [x - 19, 14]], '#5ee4dd66');
+    }
+  } else if (type === 'ice') {
     polygon(ctx, [[-40, -5], [7, -30], [30, -18], [-17, 7]], '#ffffff23');
     polygon(ctx, [[-18, 12], [38, -17], [48, -12], [-8, 17]], '#ffffff1c');
-  } else {
+  } else if (theme.id === 'robotics') {
     for (const [x, y] of diamond(w - 12, h - 8)) {
       ctx.fillStyle = '#1d172a';
       ctx.beginPath();
@@ -106,6 +98,15 @@ function prism(ctx, x, y, w, h, depth, [top, left, right]) {
   polygon(ctx, upper, top, '#231c2c');
 }
 
+function panel(ctx, x, y, w, h, radius, fill, stroke = '#1c1824') {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+}
+
 function robot(ctx, sunk, { lift = 0, stride = 0, lean = 0, facing = 1 } = {}) {
   ctx.save();
   if (sunk) {
@@ -120,22 +121,38 @@ function robot(ctx, sunk, { lift = 0, stride = 0, lean = 0, facing = 1 } = {}) {
   ctx.translate(0, -lift);
   ctx.scale(facing, 1);
   ctx.transform(1, 0, lean * facing, 1, 0, 0);
-  for (const [x, baseline] of [[13, -8], [-13, 5]]) {
+  for (const [x, baseline] of [[15, -8], [-15, 5]]) {
     const y = baseline + Math.sign(x) * stride;
-    prism(ctx, x + 5, y, 15, 8, 6, ['#8f849c', '#61576f', '#473e54']);
-    prism(ctx, x, y - 6, 7, 5, 24, ['#777085', '#51485e', '#30293c']);
-    ctx.beginPath();
-    ctx.arc(x - 3, y - 17, 4, 0, 2 * Math.PI);
-    ctx.fillStyle = '#272033';
-    ctx.fill();
+    prism(ctx, x + 7, y, 16, 8, 7, ['#ff9b42', '#f4aa2a', '#b56524']);
+    polygon(ctx, [[x - 6, y - 6], [x + 8, y - 8], [x + 1, y - 27],
+      [x - 6, y - 36], [x - 17, y - 29]], '#30323b', '#15151b');
+    panel(ctx, x - 12, y - 37, 17, 15, 4, '#aeb0b6');
+    polygon(ctx, [[x - 20, y - 38], [x - 8, y - 36], [x - 9, y - 28],
+      [x - 17, y - 16], [x - 22, y - 19]], '#9bdeeb', '#537886');
+    panel(ctx, x - 4, y - 22, 10, 12, 3, '#4b4d57');
+    for (const offset of [-8, 1]) {
+      panel(ctx, x + offset, y - 33, 2, 2, 1, '#161820');
+    }
   }
-  prism(ctx, -21, -30, 10, 7, 12, ['#d6c9e8', '#857792', '#54475e']);
-  prism(ctx, 0, -25, 24, 14, 27, ['#716582', '#3d354c', '#514762']);
-  polygon(ctx, [[12, -32], [19, -36], [19, -42], [12, -38]], '#ffbe56');
-  prism(ctx, 4, -55, 20, 12, 24, ['#f2e8ff', '#b1a4bd', '#d3c6e0']);
-  polygon(ctx, [[-2, -67], [3, -64], [3, -55], [-2, -57]], '#20172c');
-  polygon(ctx, [[16, -68], [20, -70], [20, -61], [16, -59]], '#20172c');
-  prism(ctx, 18, -55, 14, 7, 5, ['#ffd27b', '#d99327', '#a7601e']);
+  panel(ctx, -24, -53, 44, 25, 10, '#69adbf');
+  panel(ctx, -22, -50, 37, 17, 7, '#a9e3ed', '#76bdcc');
+  panel(ctx, 1, -87, 13, 36, 4, '#30313a');
+  panel(ctx, -1, -83, 11, 12, 3, '#51535d');
+  panel(ctx, 4, -69, 12, 11, 3, '#454751');
+  panel(ctx, 6, -66, 3, 3, 1, '#bebdc1');
+  ctx.save();
+  ctx.translate(9, -80);
+  ctx.rotate(-0.15);
+  ctx.translate(-9, 80);
+  panel(ctx, -16, -110, 52, 33, [15, 16, 5, 6], '#a9e3ed');
+  panel(ctx, -9, -106, 45, 27, [13, 12, 4, 4], '#787c80');
+  panel(ctx, 8, -99, 16, 16, 8, '#ffbf2f', '#dc931c');
+  panel(ctx, 12, -95, 8, 8, 4, '#171922');
+  panel(ctx, 14, -94, 2, 2, 1, '#e7f2ff');
+  panel(ctx, 28, -91, 4, 3, 1, '#1d1b23');
+  panel(ctx, -15, -80, 57, 8, [2, 3, 6, 8], '#f27842');
+  polygon(ctx, [[-7, -77], [37, -77], [35, -75], [2, -75]], '#ffac72');
+  ctx.restore();
   ctx.restore();
 }
 
@@ -159,7 +176,7 @@ const cells = terrain.flatMap((row, r) => row.map((type, c) => {
   return { type, x, y };
 }));
 
-function drawPlatform(ctx) {
+function drawPlatform(ctx, theme) {
   const corners = [
     gridPoint(-0.5, -0.5), gridPoint(-0.5, width - 0.5),
     gridPoint(width - 0.5, width - 0.5), gridPoint(width - 0.5, -0.5),
@@ -172,21 +189,21 @@ function drawPlatform(ctx) {
   polygon(ctx, base, '#21192f');
   ctx.restore();
   polygon(ctx, [corners[0], corners[3], base[3], base[0]], '#1c172a', '#4b3e58');
-  polygon(ctx, [corners[3], corners[2], base[2], base[3]], '#2e243e', '#534363');
-  polygon(ctx, corners, '#2b223c', '#675578');
+  polygon(ctx, [corners[3], corners[2], base[2], base[3]], theme.wall, theme.frame);
+  polygon(ctx, corners, theme.wall, theme.frame);
 }
 
-export function drawBoard(canvas, state, policy, motion, facing) {
+export function drawBoard(canvas, state, policy, motion, facing, theme, lastMove) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawPlatform(ctx);
+  drawPlatform(ctx, theme);
 
   cells.forEach(({ x, y, type }, index) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.transform(...projection, 0, 0);
-    tileSurface(ctx, type);
+    tileSurface(ctx, type, theme);
     if (index === state) {
       polygon(ctx, diamond(halfWidth - 5, halfHeight - 4), null, '#f5e7ff');
     }
@@ -205,6 +222,19 @@ export function drawBoard(canvas, state, policy, motion, facing) {
     }
     ctx.restore();
   });
+
+  if (theme.id === 'sim' && lastMove) {
+    const { x, y } = cells[lastMove.from];
+    ctx.save();
+    ctx.font = 'bold 12px monospace';
+    ctx.fillStyle = '#142333';
+    ctx.fillRect(x - 70, y - 50, 140, 32);
+    ctx.fillStyle = '#b8ffef';
+    const labels = ['N', 'E', 'S', 'W'];
+    ctx.fillText(`Command  ${labels[lastMove.action]}`, x - 60, y - 37);
+    ctx.fillText(`Actual   ${labels[lastMove.actual]}`, x - 60, y - 24);
+    ctx.restore();
+  }
 
   const current = cells[state];
   const previous = motion ? cells[motion.from] : current;

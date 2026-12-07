@@ -1,6 +1,8 @@
 ---
 import { episodeLimit, terrain, directions } from '../lib/microduck.mjs';
 
+import { themes } from '../lib/microduck-themes.mjs';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const arrowAngles = [-90, 0, 90, 180];
 ---
@@ -17,11 +19,13 @@ const arrowAngles = [-90, 0, 90, 180];
       <header>
         <a class="back" href={`${base}/course/`}>← Reinforcement Learning</a>
         <h1>Microduck Gridworld</h1>
-        <p>Reach the amber beacon. On a purple tile, Microduck can slip sideways.</p>
+        <p>Reach the amber beacon. On a slippery tile, Microduck can slip sideways.</p>
+        <button id="theme" type="button" aria-describedby="theme-name">Change theme ↻</button>
+        <span id="theme-name" role="status">{themes[0].name} · 1 / {themes.length}</span>
       </header>
 
       <div class="lab">
-        <section class="arena" aria-label="Gridworld">
+        <section class="arena" aria-label="Gridworld" style={`--arena-from:${themes[0].from};--arena-to:${themes[0].to};--safe:${themes[0].safe[0]};--ice:${themes[0].ice[0]};--pit:${themes[0].pit[1]};--mark:${themes[0].mark}`}>
           <canvas id="board" width="900" height="650" role="img" aria-label="Isometric Microduck board. The logical map follows."></canvas>
           <ul class="legend" aria-label="Tile legend">
             <li><i class="start"></i>Start</li>
@@ -88,6 +92,7 @@ const arrowAngles = [-90, 0, 90, 180];
           </tbody>
         </table>
       </details>
+      <p class="credits">Robot sprite inspired by <a class="back" href="https://github.com/pollen-robotics/microduck">Pollen Robotics’ Microduck</a>.</p>
     </main>
   </body>
 </html>
@@ -95,6 +100,7 @@ const arrowAngles = [-90, 0, 90, 180];
 <script>
   import { directions, episodeLimit, greedyActions, tile, train, transition, width } from '../lib/microduck.mjs';
   import { drawBoard } from '../lib/microduck-board.mjs';
+  import { themes } from '../lib/microduck-themes.mjs';
 
   const board = document.querySelector<HTMLCanvasElement>('#board')!;
   const moves = [...document.querySelectorAll<HTMLButtonElement>('[data-action]')];
@@ -110,6 +116,24 @@ const arrowAngles = [-90, 0, 90, 180];
   let timer: number | undefined;
   let policy: number[][] | null = null;
   let frame = 0;
+  let themeIndex = 0;
+  let lastMove: { from: number; action: number; actual: number } | null = null;
+  const arena = document.querySelector<HTMLElement>('.arena')!;
+
+  document.querySelector('#theme')!.addEventListener('click', () => {
+    themeIndex = (themeIndex + 1) % themes.length;
+    const theme = themes[themeIndex];
+    document.querySelector('#theme-name')!.textContent =
+      `${theme.name} · ${themeIndex + 1} / ${themes.length}`;
+    arena.style.setProperty('--arena-from', theme.from);
+    arena.style.setProperty('--arena-to', theme.to);
+    arena.style.setProperty('--safe', theme.safe[0]);
+    arena.style.setProperty('--ice', theme.ice[0]);
+    arena.style.setProperty('--pit', theme.pit[1]);
+    arena.style.setProperty('--mark', theme.mark);
+    window.cancelAnimationFrame(frame);
+    drawBoard(board, state, policy, undefined, facing, theme, lastMove);
+  });
   let facing = 1;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -117,14 +141,14 @@ const arrowAngles = [-90, 0, 90, 180];
     window.cancelAnimationFrame(frame);
     if (action === 1 || action === 3) facing = action === 1 ? 1 : -1;
     if (reducedMotion.matches || from === state) {
-      drawBoard(board, state, policy, undefined, facing);
+      drawBoard(board, state, policy, undefined, facing, themes[themeIndex], lastMove);
       return;
     }
     const started = performance.now();
     const duration = tile(state) === 'goal' ? 520 : slip ? 310 : 195;
     function tick(now: number) {
       const progress = Math.min(1, (now - started) / duration);
-      drawBoard(board, state, policy, { from, slip, progress }, facing);
+      drawBoard(board, state, policy, { from, slip, progress }, facing, themes[themeIndex], lastMove);
       if (progress < 1) frame = window.requestAnimationFrame(tick);
     }
     frame = window.requestAnimationFrame(tick);
@@ -145,6 +169,7 @@ const arrowAngles = [-90, 0, 90, 180];
   function reset() {
     window.clearInterval(timer);
     timer = undefined;
+    lastMove = null;
     state = 0;
     steps = 0;
     reward = 0;
@@ -156,6 +181,7 @@ const arrowAngles = [-90, 0, 90, 180];
     if (ended) return;
     const from = state;
     const result = transition(state, action, Number(slider.value) / 100);
+    lastMove = { from, action, actual: result.actual };
     const stationary = result.next === state;
     state = result.next;
     steps += 1;
@@ -226,13 +252,15 @@ const arrowAngles = [-90, 0, 90, 180];
   }
   main { max-width: 78rem; margin: auto; padding: clamp(1rem, 3.5vw, 3rem); }
   header { margin-bottom: 1.6rem; }
+  #theme { margin-top: .8rem; }
+  #theme-name { margin-left: .5rem; color: #decff5; font-size: .85rem; }
   .back { color: #e1c9ff; text-underline-offset: .2em; }
   h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; margin: .55rem 0; letter-spacing: -.045em; }
   p { margin: 0; color: #d3cbe5; }
   .lab { display: grid; grid-template-columns: minmax(0, 1fr) 19.5rem; gap: 1rem; align-items: start; }
   .arena {
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 44%, #292041, #171329 70%);
+    background: radial-gradient(ellipse at 50% 44%, var(--arena-from), var(--arena-to) 75%);
     border: 1px solid #413552;
     border-radius: 1rem;
   }
@@ -250,11 +278,11 @@ const arrowAngles = [-90, 0, 90, 180];
   }
   .legend li { display: flex; gap: .35rem; align-items: center; }
   .legend i { width: .8rem; height: .8rem; border: 1px solid #9586ac; border-radius: .15rem; }
-  .legend .start { border: 2px dashed #fcc45e; }
-  .legend .safe { background: #615875; }
-  .legend .ice { background: #a76fe8; }
-  .legend .pit { background: #100c1d; }
-  .legend .goal { background: #fcc45e; border-color: #fcc45e; }
+  .legend .start { border: 2px dashed var(--mark); }
+  .legend .safe { background: var(--safe); }
+  .legend .ice { background: var(--ice); }
+  .legend .pit { background: var(--pit); }
+  .legend .goal { background: var(--mark); border-color: var(--mark); }
   .controls { border: 1px solid #413552; border-radius: 1rem; background: #1e182e; }
   .controls section { padding: .85rem 1rem; }
   .controls section + section { border-top: 1px solid #413552; }
@@ -302,6 +330,7 @@ const arrowAngles = [-90, 0, 90, 180];
   input[type="range"] { width: 100%; margin: .45rem 0 0; accent-color: #c49bf6; }
   .agent-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
   #train { border-color: #bc8d44; color: #ffd28a; }
+  .credits { margin-top: .8rem; font-size: .8rem; }
   details { margin-top: 1rem; max-width: 65ch; }
   details p { margin: .55rem 0; }
   summary { cursor: pointer; }
