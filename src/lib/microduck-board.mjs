@@ -123,19 +123,19 @@ function robot(ctx, sunk, { lift = 0, stride = 0, lean = 0, facing = 1 } = {}) {
   ctx.transform(1, 0, lean * facing, 1, 0, 0);
   for (const [x, baseline] of [[15, -8], [-15, 5]]) {
     const y = baseline + Math.sign(x) * stride;
-    prism(ctx, x + 7, y, 16, 8, 7, ['#ff9b42', '#f4aa2a', '#b56524']);
+    prism(ctx, x + 7, y, 16, 8, 7, ['#ffb052', '#b56524', '#7652a3']);
     polygon(ctx, [[x - 6, y - 6], [x + 8, y - 8], [x + 1, y - 27],
       [x - 6, y - 36], [x - 17, y - 29]], '#30323b', '#15151b');
     panel(ctx, x - 12, y - 37, 17, 15, 4, '#aeb0b6');
     polygon(ctx, [[x - 20, y - 38], [x - 8, y - 36], [x - 9, y - 28],
-      [x - 17, y - 16], [x - 22, y - 19]], '#9bdeeb', '#537886');
+      [x - 17, y - 16], [x - 22, y - 19]], '#b58ce0', '#6f5092');
     panel(ctx, x - 4, y - 22, 10, 12, 3, '#4b4d57');
     for (const offset of [-8, 1]) {
       panel(ctx, x + offset, y - 33, 2, 2, 1, '#161820');
     }
   }
-  panel(ctx, -24, -53, 44, 25, 10, '#69adbf');
-  panel(ctx, -22, -50, 37, 17, 7, '#a9e3ed', '#76bdcc');
+  panel(ctx, -24, -53, 44, 25, 10, '#78559c');
+  panel(ctx, -22, -50, 37, 17, 7, '#bf9ae8', '#9872bf');
   panel(ctx, 1, -87, 13, 36, 4, '#30313a');
   panel(ctx, -1, -83, 11, 12, 3, '#51535d');
   panel(ctx, 4, -69, 12, 11, 3, '#454751');
@@ -144,14 +144,16 @@ function robot(ctx, sunk, { lift = 0, stride = 0, lean = 0, facing = 1 } = {}) {
   ctx.translate(9, -80);
   ctx.rotate(-0.15);
   ctx.translate(-9, 80);
-  panel(ctx, -16, -110, 52, 33, [15, 16, 5, 6], '#a9e3ed');
+  panel(ctx, -23, -110, 59, 33, [19, 16, 5, 8], '#b58cde');
+  polygon(ctx, [[-19, -103], [-7, -108], [-2, -105], [-9, -89], [-12, -79], [-22, -80]], '#8b66b2');
   panel(ctx, -9, -106, 45, 27, [13, 12, 4, 4], '#787c80');
-  panel(ctx, 8, -99, 16, 16, 8, '#ffbf2f', '#dc931c');
+  panel(ctx, 8, -99, 16, 16, 8, '#b6d6f1', '#6c8ec0');
   panel(ctx, 12, -95, 8, 8, 4, '#171922');
   panel(ctx, 14, -94, 2, 2, 1, '#e7f2ff');
   panel(ctx, 28, -91, 4, 3, 1, '#1d1b23');
-  panel(ctx, -15, -80, 57, 8, [2, 3, 6, 8], '#f27842');
-  polygon(ctx, [[-7, -77], [37, -77], [35, -75], [2, -75]], '#ffac72');
+  polygon(ctx, [[-16, -80], [35, -80], [42, -77], [32, -73], [-7, -75]], '#ff9d42', '#713c32');
+  polygon(ctx, [[-10, -70], [22, -71], [31, -76], [34, -71], [23, -65], [-4, -65]], '#ed7937', '#713c32');
+  polygon(ctx, [[-7, -70], [20, -71], [25, -69], [2, -68]], '#ffb35a');
   ctx.restore();
   ctx.restore();
 }
