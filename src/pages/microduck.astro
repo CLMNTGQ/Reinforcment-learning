@@ -2,7 +2,7 @@
 import { episodeLimit, terrain, directions } from '../lib/microduck.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const arrowAngles = [150, 30, -30, -150];
+const arrowAngles = [-90, 0, 90, 180];
 ---
 <!doctype html>
 <html lang="en">
@@ -45,7 +45,7 @@ const arrowAngles = [150, 30, -30, -150];
 
           <section aria-labelledby="move-heading">
             <h2 id="move-heading">Move</h2>
-            <div class="moves">
+            <div class="moves" aria-label="Directional controls">
               {directions.map((direction, action) => (
                 <button type="button" data-action={action} aria-label={direction}>
                   <span class="direction-arrow" aria-hidden="true" style={`--angle: ${arrowAngles[action]}deg`}></span> {direction}
@@ -109,9 +109,29 @@ const arrowAngles = [150, 30, -30, -150];
   let ended = false;
   let timer: number | undefined;
   let policy: number[][] | null = null;
+  let frame = 0;
+  let facing = 1;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function render(message: string) {
-    drawBoard(board, state, policy);
+  function animate(from: number, slip: boolean, action: number) {
+    window.cancelAnimationFrame(frame);
+    if (action === 1 || action === 3) facing = action === 1 ? 1 : -1;
+    if (reducedMotion.matches || from === state) {
+      drawBoard(board, state, policy, undefined, facing);
+      return;
+    }
+    const started = performance.now();
+    const duration = tile(state) === 'goal' ? 520 : slip ? 310 : 195;
+    function tick(now: number) {
+      const progress = Math.min(1, (now - started) / duration);
+      drawBoard(board, state, policy, { from, slip, progress }, facing);
+      if (progress < 1) frame = window.requestAnimationFrame(tick);
+    }
+    frame = window.requestAnimationFrame(tick);
+  }
+
+  function render(message: string, from = state, slip = false, action = 1) {
+    animate(from, slip, action);
     document.querySelector('#state')!.textContent =
       `${state} · (${Math.floor(state / width)}, ${state % width})`;
     document.querySelector('#steps')!.textContent = `${steps} / ${episodeLimit}`;
@@ -134,6 +154,7 @@ const arrowAngles = [150, 30, -30, -150];
 
   function move(action: number) {
     if (ended) return;
+    const from = state;
     const result = transition(state, action, Number(slider.value) / 100);
     const stationary = result.next === state;
     state = result.next;
@@ -151,7 +172,7 @@ const arrowAngles = [150, 30, -30, -150];
     if (tile(state) === 'goal') message += ' Beacon reached!';
     else if (tile(state) === 'pit') message += ' Fell into a pit.';
     else if (ended) message += ' Time limit reached.';
-    render(message);
+    render(message, from, action !== result.actual, result.actual);
   }
 
   moves.forEach((button) => button.addEventListener('click', () => move(Number(button.dataset.action))));
@@ -242,7 +263,16 @@ const arrowAngles = [150, 30, -30, -150];
   dt, .hint { font-size: .8rem; color: #cdc2df; }
   dd, output { margin: 0; color: #ffd28a; font: .88rem/1.5 ui-monospace, monospace; }
   .status { min-height: 2.6em; color: #f1ecff; font-size: .9rem; }
-  .moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  .moves {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: ". north ." "west south east";
+    gap: .35rem;
+  }
+  .moves [data-action="0"] { grid-area: north; }
+  .moves [data-action="1"] { grid-area: east; }
+  .moves [data-action="2"] { grid-area: south; }
+  .moves [data-action="3"] { grid-area: west; }
   button {
     min-height: 2.5rem;
     border-radius: .45rem;

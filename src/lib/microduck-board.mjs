@@ -2,6 +2,20 @@ import { actions, terrain, width } from './microduck.mjs';
 
 const halfWidth = 96;
 const halfHeight = 53;
+// Logical east is almost horizontal. Logical south has a shallow cabinet skew.
+const east = [172, 5];
+const south = [-30, 104];
+const projection = [
+  (east[0] + south[0]) / (2 * halfWidth),
+  (east[1] + south[1]) / (2 * halfWidth),
+  (east[0] - south[0]) / (2 * halfHeight),
+  (east[1] - south[1]) / (2 * halfHeight),
+];
+
+function project(x, y) {
+  const [a, b, c, d] = projection;
+  return [a * x + c * y, b * x + d * y];
+}
 const palette = {
   start: ['#51465f', '#353047', '#5f526c'],
   safe: ['#51465f', '#353047', '#5f526c'],
@@ -34,10 +48,6 @@ function diamond(w, h, y = 0) {
 function tileSurface(ctx, type) {
   const w = halfWidth - 2;
   const h = halfHeight - 2;
-  const depth = 24;
-
-  polygon(ctx, [[-w, 0], [0, h], [0, h + depth], [-w, depth]], '#272037', '#463a57');
-  polygon(ctx, [[0, h], [w, 0], [w, depth], [0, h + depth]], '#181426', '#463a57');
   const [light, dark, edge] = palette[type];
   const gradient = ctx.createLinearGradient(-w, -h, w, h);
   gradient.addColorStop(0, light);
@@ -96,7 +106,7 @@ function prism(ctx, x, y, w, h, depth, [top, left, right]) {
   polygon(ctx, upper, top, '#231c2c');
 }
 
-function robot(ctx, sunk) {
+function robot(ctx, sunk, { lift = 0, stride = 0, lean = 0, facing = 1 } = {}) {
   ctx.save();
   if (sunk) {
     ctx.translate(0, 12);
@@ -107,7 +117,11 @@ function robot(ctx, sunk) {
   ctx.ellipse(2, 7, 36, 15, 0, 0, 2 * Math.PI);
   ctx.fillStyle = '#100b1b99';
   ctx.fill();
-  for (const [x, y] of [[13, -8], [-13, 5]]) {
+  ctx.translate(0, -lift);
+  ctx.scale(facing, 1);
+  ctx.transform(1, 0, lean * facing, 1, 0, 0);
+  for (const [x, baseline] of [[13, -8], [-13, 5]]) {
+    const y = baseline + Math.sign(x) * stride;
     prism(ctx, x + 5, y, 15, 8, 6, ['#8f849c', '#61576f', '#473e54']);
     prism(ctx, x, y - 6, 7, 5, 24, ['#777085', '#51485e', '#30293c']);
     ctx.beginPath();
@@ -127,7 +141,7 @@ function robot(ctx, sunk) {
 
 function policyArrow(ctx, action, center) {
   const [row, col] = actions[action];
-  const angle = Math.atan2((col - row) * halfHeight, (row + col) * halfWidth);
+  const angle = Math.atan2(row * south[1] + col * east[1], row * south[0] + col * east[0]);
   ctx.save();
   ctx.translate(...center);
   ctx.rotate(angle);
@@ -136,44 +150,88 @@ function policyArrow(ctx, action, center) {
   ctx.restore();
 }
 
-const cells = terrain.flatMap((row, r) => row.map((type, c) => ({
-  state: r * width + c,
-  type,
-  x: 162 + (r + c) * halfWidth,
-  y: 302 + (c - r) * halfHeight,
-}))).sort((a, b) => a.y - b.y);
+function gridPoint(row, col) {
+  return [234 + col * east[0] + row * south[0], 156 + col * east[1] + row * south[1]];
+}
 
-export function drawBoard(canvas, state, policy) {
+const cells = terrain.flatMap((row, r) => row.map((type, c) => {
+  const [x, y] = gridPoint(r, c);
+  return { type, x, y };
+}));
+
+function drawPlatform(ctx) {
+  const corners = [
+    gridPoint(-0.5, -0.5), gridPoint(-0.5, width - 0.5),
+    gridPoint(width - 0.5, width - 0.5), gridPoint(width - 0.5, -0.5),
+  ];
+  const base = corners.map(([x, y]) => [x, y + 23]);
+  ctx.save();
+  ctx.shadowBlur = 34;
+  ctx.shadowOffsetY = 17;
+  ctx.shadowColor = '#090614';
+  polygon(ctx, base, '#21192f');
+  ctx.restore();
+  polygon(ctx, [corners[0], corners[3], base[3], base[0]], '#1c172a', '#4b3e58');
+  polygon(ctx, [corners[3], corners[2], base[2], base[3]], '#2e243e', '#534363');
+  polygon(ctx, corners, '#2b223c', '#675578');
+}
+
+export function drawBoard(canvas, state, policy, motion, facing) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.shadowBlur = 33;
-  ctx.shadowOffsetY = 22;
-  ctx.shadowColor = '#0a0615';
-  ctx.translate(450, 310);
-  polygon(ctx, diamond(390, 214), '#181426');
-  ctx.restore();
+  drawPlatform(ctx);
 
-  for (const cell of cells) {
+  cells.forEach(({ x, y, type }, index) => {
     ctx.save();
-    ctx.translate(cell.x, cell.y);
-    tileSurface(ctx, cell.type);
-    ctx.restore();
-  }
-
-  for (const cell of cells) {
-    ctx.save();
-    ctx.translate(cell.x, cell.y);
-    if (cell.type === 'goal' && state !== cell.state) beacon(ctx);
-    if (cell.state === state) robot(ctx, cell.type === 'pit');
-    if (policy && cell.type !== 'pit' && cell.type !== 'goal') {
-      const offsets = [[-27, 13], [27, 13], [27, -13], [-27, -13]];
-      for (const action of policy[cell.state]) {
-        const [x, y] = offsets[action];
-        policyArrow(ctx, action, [x, y + (cell.state === state ? 7 : 0)]);
-      }
+    ctx.translate(x, y);
+    ctx.transform(...projection, 0, 0);
+    tileSurface(ctx, type);
+    if (index === state) {
+      polygon(ctx, diamond(halfWidth - 5, halfHeight - 4), null, '#f5e7ff');
     }
     ctx.restore();
+  });
+
+  cells.forEach(({ x, y, type }, index) => {
+    ctx.save();
+    ctx.translate(x, y);
+    if (type === 'goal') {
+      ctx.translate(34, -12);
+      beacon(ctx);
+    } else if (policy && type !== 'pit') {
+      const offsets = [[8, -32], [57, 0], [-8, 32], [-57, 0]];
+      for (const action of policy[index]) policyArrow(ctx, action, offsets[action]);
+    }
+    ctx.restore();
+  });
+
+  const current = cells[state];
+  const previous = motion ? cells[motion.from] : current;
+  const t = motion?.progress ?? 1;
+  const travel = motion?.slip ? 1 - (1 - t) ** 2 : Math.min(1, t * 1.3);
+  const x = previous.x + (current.x - previous.x) * travel;
+  const y = previous.y + (current.y - previous.y) * travel;
+  const step = !motion?.slip && Math.sin(travel * Math.PI);
+  const bounce = current.type === 'goal' && t > 0.77
+    ? Math.sin((t - 0.77) / 0.23 * Math.PI) * 19 : 0;
+  ctx.save();
+  if (motion?.slip && t < 1 && previous !== current) {
+    for (const distance of [0.64, 0.45, 0.26]) {
+      const trailX = previous.x + (x - previous.x) * distance;
+      const trailY = previous.y + (y - previous.y) * distance;
+      ctx.beginPath();
+      ctx.ellipse(trailX, trailY, 12, 4, 0, 0, 2 * Math.PI);
+      ctx.fillStyle = `rgba(220, 181, 255, ${(1 - t) * distance})`;
+      ctx.fill();
+    }
   }
+  ctx.translate(x, y);
+  robot(ctx, current.type === 'pit' && travel >= 1, {
+    lift: (step || 0) * 12 + bounce,
+    stride: (step || 0) * 4,
+    lean: motion?.slip ? facing * Math.sin(Math.PI * t) * -0.27 : 0,
+    facing,
+  });
+  ctx.restore();
 }
