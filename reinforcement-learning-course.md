@@ -565,6 +565,8 @@ Suppose we approximate all future values by zero. One backup then sees one rewar
 
 ## 4.2 The Six-Cell Gridworld
 
+Try [Microduck Gridworld](https://clmntgq.github.io/Reinforcment-learning/microduck/), a separate 4 × 4 environment. Play one episode with zero slip, then repeat with slip enabled. On a purple tile, compare the action you chose with the direction the robot actually moved. Then train the Q-learning agent and compare its policy under both settings. The worked example below uses the six-cell model.
+
 | Row | Left | Middle | Right |
 |---|---|---|---|
 | Top | 0 · Start | 1 | 2 · Pit |

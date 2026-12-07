@@ -17,6 +17,8 @@ The course combines worked examples, CPU-only Python labs, and an experimental r
 
 ## Course materials
 
+- [Play Microduck Gridworld · interactive RL lab](https://clmntgq.github.io/Reinforcment-learning/microduck/)
+
 - [Full course notes](reinforcement-learning-course.md)
 - [Mathematical appendix](reinforcement-learning-course.md#mathematical-appendix)
 - [Slide source](reinforcement-learning-slides.md)

@@ -42,6 +42,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Overview', slug: '' },
         { label: 'Full course', slug: 'course' },
+        { label: 'Microduck Gridworld', link: '/microduck/' },
         { label: 'Presentation', link: '/reinforcement-learning.html' },
         { label: 'Mathematical appendix', link: '/course/#mathematical-appendix' },
       ],

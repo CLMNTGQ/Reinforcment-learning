@@ -1,0 +1,282 @@
+---
+import { episodeLimit, terrain, directions } from '../lib/microduck.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const arrowAngles = [150, 30, -30, -150];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141124" />
+    <title>Microduck Gridworld | Reinforcement Learning</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="back" href={`${base}/course/`}>← Reinforcement Learning</a>
+        <h1>Microduck Gridworld</h1>
+        <p>Reach the amber beacon. On a purple tile, Microduck can slip sideways.</p>
+      </header>
+
+      <div class="lab">
+        <section class="arena" aria-label="Gridworld">
+          <canvas id="board" width="900" height="650" role="img" aria-label="Isometric Microduck board. The logical map follows."></canvas>
+          <ul class="legend" aria-label="Tile legend">
+            <li><i class="start"></i>Start</li>
+            <li><i class="safe"></i>Stable</li>
+            <li><i class="ice"></i>Slippery</li>
+            <li><i class="pit"></i>Pit</li>
+            <li><i class="goal"></i>Goal</li>
+          </ul>
+        </section>
+
+        <aside class="controls">
+          <section aria-labelledby="episode-heading">
+            <h2 id="episode-heading">Episode</h2>
+            <dl>
+              <div><dt>State</dt><dd id="state">0 · (0, 0)</dd></div>
+              <div><dt>Steps</dt><dd id="steps">0 / {episodeLimit}</dd></div>
+              <div><dt>Return</dt><dd id="reward">0</dd></div>
+            </dl>
+            <p class="status" id="status" role="status">Ready at Start. Choose a direction.</p>
+          </section>
+
+          <section aria-labelledby="move-heading">
+            <h2 id="move-heading">Move</h2>
+            <div class="moves">
+              {directions.map((direction, action) => (
+                <button type="button" data-action={action} aria-label={direction}>
+                  <span class="direction-arrow" aria-hidden="true" style={`--angle: ${arrowAngles[action]}deg`}></span> {direction}
+                </button>
+              ))}
+            </div>
+            <p class="hint">Arrow keys or WASD.</p>
+            <button type="button" id="reset">Reset episode</button>
+          </section>
+
+          <section aria-labelledby="environment-heading">
+            <h2 id="environment-heading">Environment</h2>
+            <label for="slip">Slip probability <output id="probability" for="slip">0%</output></label>
+            <input id="slip" type="range" min="0" max="80" step="5" value="0" />
+            <p class="hint">On departure from a slippery tile. The two sideways directions are equally likely.</p>
+          </section>
+
+          <section aria-labelledby="agent-heading">
+            <h2 id="agent-heading">Q-learning agent</h2>
+            <div class="agent-buttons">
+              <button type="button" id="train">Train · 2,000 episodes</button>
+              <button type="button" id="run" disabled>Run policy</button>
+            </div>
+            <p class="hint" id="agent-status" role="status">Train to show the greedy policy on the board.</p>
+          </section>
+        </aside>
+      </div>
+      <details>
+        <summary>Logical map and episode rules</summary>
+        <p>Rows and columns start at zero. North decreases the row and east increases the column.
+          A move beyond an edge leaves the agent on its current tile. The goal gives +1 and every other
+          transition gives 0. A goal or pit terminates the episode. A {episodeLimit}-step time limit truncates it.</p>
+        <table>
+          <caption>Grid in row and column order</caption>
+          <thead><tr><th scope="col">Row / column</th>{terrain.map((_, index) => <th scope="col">{index}</th>)}</tr></thead>
+          <tbody>
+            {terrain.map((row, index) => (
+              <tr><th scope="row">{index}</th>{row.map((cell) => <td>{cell}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </main>
+  </body>
+</html>
+
+<script>
+  import { directions, episodeLimit, greedyActions, tile, train, transition, width } from '../lib/microduck.mjs';
+  import { drawBoard } from '../lib/microduck-board.mjs';
+
+  const board = document.querySelector<HTMLCanvasElement>('#board')!;
+  const moves = [...document.querySelectorAll<HTMLButtonElement>('[data-action]')];
+  const slider = document.querySelector<HTMLInputElement>('#slip')!;
+  const run = document.querySelector<HTMLButtonElement>('#run')!;
+  const trainButton = document.querySelector<HTMLButtonElement>('#train')!;
+  const agentStatus = document.querySelector('#agent-status')!;
+  const status = document.querySelector('#status')!;
+  let state = 0;
+  let steps = 0;
+  let reward = 0;
+  let ended = false;
+  let timer: number | undefined;
+  let policy: number[][] | null = null;
+
+  function render(message: string) {
+    drawBoard(board, state, policy);
+    document.querySelector('#state')!.textContent =
+      `${state} · (${Math.floor(state / width)}, ${state % width})`;
+    document.querySelector('#steps')!.textContent = `${steps} / ${episodeLimit}`;
+    document.querySelector('#reward')!.textContent = String(reward);
+    status.textContent = message;
+    moves.forEach(button => { button.disabled = ended || timer !== undefined; });
+    run.disabled = policy === null || timer !== undefined;
+    trainButton.disabled = timer !== undefined;
+  }
+
+  function reset() {
+    window.clearInterval(timer);
+    timer = undefined;
+    state = 0;
+    steps = 0;
+    reward = 0;
+    ended = false;
+    render('Ready at Start. Choose a direction.');
+  }
+
+  function move(action: number) {
+    if (ended) return;
+    const result = transition(state, action, Number(slider.value) / 100);
+    const stationary = result.next === state;
+    state = result.next;
+    steps += 1;
+    reward += result.reward;
+    ended = result.terminated || steps >= episodeLimit;
+    if (ended) {
+      window.clearInterval(timer);
+      timer = undefined;
+    }
+
+    let message = directions[action] + (action !== result.actual
+      ? ` → slipped ${directions[result.actual].toLowerCase()}.` : '.');
+    if (stationary) message += ' Board edge, state unchanged.';
+    if (tile(state) === 'goal') message += ' Beacon reached!';
+    else if (tile(state) === 'pit') message += ' Fell into a pit.';
+    else if (ended) message += ' Time limit reached.';
+    render(message);
+  }
+
+  moves.forEach((button) => button.addEventListener('click', () => move(Number(button.dataset.action))));
+  document.querySelector('#reset')!.addEventListener('click', reset);
+  slider.addEventListener('input', () => {
+    document.querySelector('#probability')!.textContent = `${slider.value}%`;
+    policy = null;
+    agentStatus.textContent = 'Slip probability changed. Train again to show a policy.';
+    reset();
+  });
+
+  trainButton.addEventListener('click', () => {
+    policy = train(Number(slider.value) / 100).map(greedyActions);
+    agentStatus.textContent = 'Trained on 2,000 episodes. Arrows show the greedy actions, including ties.';
+    reset();
+  });
+
+  run.addEventListener('click', () => {
+    if (!policy) return;
+    const learned = policy;
+    reset();
+    timer = window.setInterval(() => {
+      const choices = learned[state];
+      move(choices[Math.floor(Math.random() * choices.length)]);
+    }, 350);
+    render('Running one greedy episode from Start.');
+  });
+
+  const keys = ['arrowup', 'arrowright', 'arrowdown', 'arrowleft'];
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey ||
+        (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))) return;
+    const key = event.key.toLowerCase();
+    const action = keys.includes(key) ? keys.indexOf(key) : ['w', 'd', 's', 'a'].indexOf(key);
+    if (action < 0 || event.repeat || ended || timer !== undefined) return;
+    event.preventDefault();
+    move(action);
+  });
+
+  reset();
+</script>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(body) {
+    margin: 0;
+    color: #f1ecff;
+    color-scheme: dark;
+    background: #141124;
+    font: 1rem/1.5 system-ui, sans-serif;
+  }
+  main { max-width: 78rem; margin: auto; padding: clamp(1rem, 3.5vw, 3rem); }
+  header { margin-bottom: 1.6rem; }
+  .back { color: #e1c9ff; text-underline-offset: .2em; }
+  h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; margin: .55rem 0; letter-spacing: -.045em; }
+  p { margin: 0; color: #d3cbe5; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 19.5rem; gap: 1rem; align-items: start; }
+  .arena {
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 44%, #292041, #171329 70%);
+    border: 1px solid #413552;
+    border-radius: 1rem;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: .65rem 1rem 1.1rem;
+    margin: 0;
+    gap: .45rem 1rem;
+    list-style: none;
+    color: #e3dbf2;
+    font-size: .85rem;
+  }
+  .legend li { display: flex; gap: .35rem; align-items: center; }
+  .legend i { width: .8rem; height: .8rem; border: 1px solid #9586ac; border-radius: .15rem; }
+  .legend .start { border: 2px dashed #fcc45e; }
+  .legend .safe { background: #615875; }
+  .legend .ice { background: #a76fe8; }
+  .legend .pit { background: #100c1d; }
+  .legend .goal { background: #fcc45e; border-color: #fcc45e; }
+  .controls { border: 1px solid #413552; border-radius: 1rem; background: #1e182e; }
+  .controls section { padding: .85rem 1rem; }
+  .controls section + section { border-top: 1px solid #413552; }
+  h2 { font-size: 1rem; margin: 0 0 .4rem; }
+  dl { display: grid; grid-template-columns: 1.2fr 1fr .7fr; gap: .25rem; margin: 0 0 .55rem; }
+  dt, .hint { font-size: .8rem; color: #cdc2df; }
+  dd, output { margin: 0; color: #ffd28a; font: .88rem/1.5 ui-monospace, monospace; }
+  .status { min-height: 2.6em; color: #f1ecff; font-size: .9rem; }
+  .moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  button {
+    min-height: 2.5rem;
+    border-radius: .45rem;
+    border: 1px solid #67557f;
+    background: #302443;
+    color: inherit;
+    cursor: pointer;
+    padding: .35rem .65rem;
+    font: 600 .85rem/1.25 system-ui, sans-serif;
+  }
+  button:hover:enabled { background: #493464; }
+  button:disabled { opacity: .55; cursor: default; }
+  :is(button, a, input, summary):focus-visible { outline: 2px solid #ffd28a; outline-offset: 3px; }
+  .direction-arrow {
+    display: inline-block;
+    width: .85em;
+    height: .85em;
+    margin-right: .15em;
+    vertical-align: -.05em;
+    background: #e2bbff;
+    clip-path: polygon(0 40%, 62% 40%, 62% 12%, 100% 50%, 62% 88%, 62% 60%, 0 60%);
+    transform: rotate(var(--angle));
+  }
+  .hint { margin-top: .4rem; }
+  #reset { margin-top: .55rem; }
+  label { display: flex; justify-content: space-between; gap: .5rem; font-size: .9rem; }
+  input[type="range"] { width: 100%; margin: .45rem 0 0; accent-color: #c49bf6; }
+  .agent-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
+  #train { border-color: #bc8d44; color: #ffd28a; }
+  details { margin-top: 1rem; max-width: 65ch; }
+  details p { margin: .55rem 0; }
+  summary { cursor: pointer; }
+  table { border-collapse: collapse; font-size: clamp(.75rem, 2.8vw, .85rem); }
+  caption { text-align: left; color: #d3cbe5; }
+  th, td { border: 1px solid #564664; padding: .25rem clamp(.2rem, 1vw, .65rem); text-align: left; }
+  @media (max-width: 800px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+</style>
