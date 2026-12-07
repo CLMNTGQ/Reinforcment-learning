@@ -1,6 +1,7 @@
 export const themes = [
   {
     id: 'robotics', name: 'Robotics test bench',
+    description: 'Graphite plates · violet glass', depth: 23,
     safe: ['#554d65', '#353047', '#756685'],
     ice: ['#aa77ee', '#5b3984', '#d2a8ff'],
     pit: ['#251e37', '#181326', '#6b5b82'],
@@ -9,6 +10,7 @@ export const themes = [
   },
   {
     id: 'polar', name: 'Polar station',
+    description: 'Packed snow · blue ice', depth: 30,
     safe: ['#e0f6ff', '#8caebe', '#7c9fb8'],
     ice: ['#4cc6f7', '#14698d', '#cbf6ff'],
     pit: ['#244867', '#0b263e', '#6faac6'],
@@ -17,6 +19,7 @@ export const themes = [
   },
   {
     id: 'model', name: 'Lab model',
+    description: 'Ceramic blocks · lilac glaze', depth: 37,
     safe: ['#fff8e9', '#c4b8aa', '#998d82'],
     ice: ['#d3a9f3', '#9369b6', '#80529f'],
     pit: ['#534954', '#241e28', '#8b7288'],
@@ -25,6 +28,7 @@ export const themes = [
   },
   {
     id: 'sim', name: 'Onboard simulator',
+    description: 'Telemetry overlay · command and outcome', depth: 10,
     safe: ['#142c3d', '#0c182b', '#39918d'],
     ice: ['#124352', '#102439', '#5ee4dd'],
     pit: ['#15243a', '#091020', '#fa7580'],
