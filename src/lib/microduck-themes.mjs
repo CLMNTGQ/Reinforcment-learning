@@ -1,38 +1,23 @@
+const tileTypes = { S: 'start', '.': 'safe', I: 'ice', P: 'pit', G: 'goal' };
+
+function scene(id, name, description, rows, edges) {
+  return {
+    id, name, description, edges,
+    terrain: rows.map(row => Array.from(row, code => tileTypes[code])),
+  };
+}
+
 export const themes = [
-  {
-    id: 'robotics', name: 'Robotics test bench',
-    description: 'Graphite plates · violet glass', depth: 23,
-    safe: ['#554d65', '#353047', '#756685'],
-    ice: ['#aa77ee', '#5b3984', '#d2a8ff'],
-    pit: ['#251e37', '#181326', '#6b5b82'],
-    mark: '#ffc469', wall: '#2e243e', frame: '#675578',
-    from: '#322644', to: '#171329',
-  },
-  {
-    id: 'polar', name: 'Polar station',
-    description: 'Packed snow · blue ice', depth: 30,
-    safe: ['#e0f6ff', '#8caebe', '#7c9fb8'],
-    ice: ['#4cc6f7', '#14698d', '#cbf6ff'],
-    pit: ['#244867', '#0b263e', '#6faac6'],
-    mark: '#ffac50', wall: '#34596f', frame: '#8eb8ce',
-    from: '#254d66', to: '#102432',
-  },
-  {
-    id: 'model', name: 'Lab model',
-    description: 'Ceramic blocks · lilac glaze', depth: 37,
-    safe: ['#fff8e9', '#c4b8aa', '#998d82'],
-    ice: ['#d3a9f3', '#9369b6', '#80529f'],
-    pit: ['#534954', '#241e28', '#8b7288'],
-    mark: '#ffae4d', wall: '#7c707e', frame: '#ac9ba9',
-    from: '#76657f', to: '#3c3048',
-  },
-  {
-    id: 'sim', name: 'Onboard simulator',
-    description: 'Telemetry overlay · command and outcome', depth: 10,
-    safe: ['#142c3d', '#0c182b', '#39918d'],
-    ice: ['#124352', '#102439', '#5ee4dd'],
-    pit: ['#15243a', '#091020', '#fa7580'],
-    mark: '#f6df82', wall: '#122335', frame: '#429fa1',
-    from: '#142f43', to: '#081221',
-  },
+  scene('workbench', 'Workshop miniature', 'Violet enamel and amber workshop light',
+    ['S.I.', 'IP.I', '.I.P', '..IG'],
+    [[197, 405, 1253], [331, 382, 1277], [469, 358, 1305], [611, 330, 1341], [773, 297, 1382]]),
+  scene('naval', 'Naval workshop', 'Weathered steel and violet glass at sunset',
+    ['S.I.', 'I.PI', '.I.P', '.I.G'],
+    [[295, 418, 1256], [397, 377, 1290], [512, 334, 1330], [641, 287, 1380], [801, 230, 1438]]),
+  scene('dry-dock', 'Dry dock', 'Rain-slick plates between dock walls',
+    ['S.I.', 'I.PI', '.I..', '.PIG'],
+    [[246, 366, 1303], [366, 322, 1349], [493, 273, 1399], [640, 210, 1460], [815, 135, 1534]]),
+  scene('observatory', 'Ridge observatory', 'Graphite and violet crystal above the clouds',
+    ['S.I.', 'IP.I', '..I.', '.IPG'],
+    [[292, 408, 1285], [405, 373, 1302], [533, 336, 1337], [673, 302, 1378], [844, 253, 1422]]),
 ];

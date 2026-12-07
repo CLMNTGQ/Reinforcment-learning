@@ -1,9 +1,10 @@
 ---
-import { episodeLimit, terrain, directions } from '../lib/microduck.mjs';
+import { episodeLimit, directions } from '../lib/microduck.mjs';
 
 import { themes } from '../lib/microduck-themes.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const terrain = themes[0].terrain;
 const arrowAngles = [-90, 0, 90, 180];
 ---
 <!doctype html>
@@ -21,18 +22,22 @@ const arrowAngles = [-90, 0, 90, 180];
         <h1>Microduck Gridworld</h1>
         <p>Reach the amber beacon. On a slippery tile, Microduck can slip sideways.</p>
         <div class="theme-picker">
-          <label for="theme">Theme</label>
+          <label for="theme">Scene</label>
           <select id="theme" aria-describedby="theme-description">
             {themes.map((theme, index) => <option value={index}>{theme.name}</option>)}
           </select>
           <span id="theme-description" role="status">{themes[0].description}</span>
+          <label class="telemetry-toggle"><input id="telemetry" type="checkbox" /> Show telemetry</label>
         </div>
       </header>
 
       <div class="lab">
-        <section class="arena" aria-label="Gridworld" style={`--arena-from:${themes[0].from};--arena-to:${themes[0].to};--safe:${themes[0].safe[0]};--ice:${themes[0].ice[0]};--pit:${themes[0].pit[1]};--mark:${themes[0].mark}`}>
-          <div id="telemetry-key" hidden><span>Dashed amber · command</span><span>Solid cyan · movement</span><span>White · policy</span></div>
-          <canvas id="board" width="900" height="650" role="img" aria-label="Isometric Microduck board. The logical map follows."></canvas>
+        <section class="arena" aria-label="Gridworld">
+          <div class="stage">
+            <canvas id="board" width="1672" height="941" data-base={base} role="img" aria-label="Microduck arena. The logical map follows."></canvas>
+            <p id="art-status" role="status">Loading scene…</p>
+            <div id="telemetry-key" hidden><span>Dashed amber · command</span><span>Solid cyan · movement</span><span>White · policy</span></div>
+          </div>
           <ul class="legend" aria-label="Tile legend">
             <li><i class="start"></i>Start</li>
             <li><i class="safe"></i>Stable</li>
@@ -87,11 +92,11 @@ const arrowAngles = [-90, 0, 90, 180];
         <summary>Logical map and episode rules</summary>
         <p>Rows and columns start at zero. North decreases the row and east increases the column.
           A move beyond an edge leaves the agent on its current tile. The goal gives +1 and every other
-          transition gives 0. A goal or pit terminates the episode. A {episodeLimit}-step time limit truncates it.</p>
+          transition gives 0. A goal or pit terminates the episode. A {episodeLimit}-step time limit truncates it. Each scene has its own layout. Changing scenes starts a new episode and clears the learned policy.</p>
         <table>
           <caption>Grid in row and column order</caption>
           <thead><tr><th scope="col">Row / column</th>{terrain.map((_, index) => <th scope="col">{index}</th>)}</tr></thead>
-          <tbody>
+          <tbody id="logical-map">
             {terrain.map((row, index) => (
               <tr><th scope="row">{index}</th>{row.map((cell) => <td>{cell}</td>)}</tr>
             ))}
@@ -105,7 +110,7 @@ const arrowAngles = [-90, 0, 90, 180];
 
 <script>
   import { directions, episodeLimit, greedyActions, tile, train, transition, width } from '../lib/microduck.mjs';
-  import { drawBoard } from '../lib/microduck-board.mjs';
+  import { createArtwork, drawBoard } from '../lib/microduck-board.mjs';
   import { themes } from '../lib/microduck-themes.mjs';
 
   const board = document.querySelector<HTMLCanvasElement>('#board')!;
@@ -122,41 +127,77 @@ const arrowAngles = [-90, 0, 90, 180];
   let timer: number | undefined;
   let policy: number[][] | null = null;
   let frame = 0;
-  let themeIndex = 0;
+  let theme = themes[0];
   let lastMove: { from: number; to: number; action: number; actual: number } | null = null;
-  const arena = document.querySelector<HTMLElement>('.arena')!;
-
+  let art: Awaited<ReturnType<ReturnType<typeof createArtwork>>> | null = null;
+  const getArtwork = createArtwork(board.dataset.base!);
   const themeMenu = document.querySelector<HTMLSelectElement>('#theme')!;
+  const artStatus = document.querySelector<HTMLElement>('#art-status')!;
+  const telemetry = document.querySelector<HTMLInputElement>('#telemetry')!;
+
+  function paint(motion?: { from: number; slip: boolean; progress: number }) {
+    drawBoard(board, theme, art, {
+      state, policy, motion, facing, lastMove, telemetry: telemetry.checked,
+    });
+  }
+
+  async function loadScene(scene: typeof theme) {
+    art = null;
+    artStatus.hidden = false;
+    artStatus.textContent = 'Loading scene…';
+    board.setAttribute('aria-busy', 'true');
+    try {
+      const loaded = await getArtwork(scene);
+      if (scene !== theme) return;
+      art = loaded;
+      artStatus.hidden = true;
+      paint();
+    } catch {
+      if (scene !== theme) return;
+      artStatus.textContent = 'Could not load the scene. Reload the page to retry.';
+    } finally {
+      if (scene === theme) {
+        board.removeAttribute('aria-busy');
+        updateControls();
+      }
+    }
+  }
+
   themeMenu.addEventListener('change', () => {
-    themeIndex = Number(themeMenu.value);
-    const theme = themes[themeIndex];
+    theme = themes[Number(themeMenu.value)];
     document.querySelector('#theme-description')!.textContent = theme.description;
-    document.querySelector<HTMLElement>('#telemetry-key')!.hidden = theme.id !== 'sim';
-    arena.style.setProperty('--arena-from', theme.from);
-    arena.style.setProperty('--arena-to', theme.to);
-    arena.style.setProperty('--safe', theme.safe[0]);
-    arena.style.setProperty('--ice', theme.ice[0]);
-    arena.style.setProperty('--pit', theme.pit[1]);
-    arena.style.setProperty('--mark', theme.mark);
-    window.cancelAnimationFrame(frame);
-    drawBoard(board, state, policy, undefined, facing, theme, lastMove);
+    document.querySelectorAll('#logical-map tr').forEach((row, r) => {
+      row.querySelectorAll('td').forEach((entry, c) => {
+        entry.textContent = theme.terrain[r][c];
+      });
+    });
+    policy = null;
+    agentStatus.textContent = 'New map loaded. Train to show its greedy policy.';
+    void loadScene(theme);
+    reset();
+  });
+
+  telemetry.addEventListener('change', () => {
+    document.querySelector<HTMLElement>('#telemetry-key')!.hidden = !telemetry.checked;
+    if (!frame) paint();
   });
   let facing = 2;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function animate(from: number, slip: boolean, action: number) {
     window.cancelAnimationFrame(frame);
+    frame = 0;
     facing = action;
     if (reducedMotion.matches || from === state) {
-      drawBoard(board, state, policy, undefined, facing, themes[themeIndex], lastMove);
+      paint();
       return;
     }
     const started = performance.now();
-    const duration = tile(state) === 'goal' ? 670 : slip ? 335 : 275;
+    const duration = tile(theme.terrain, state) === 'goal' ? 670 : slip ? 335 : 275;
     function tick(now: number) {
       const progress = Math.min(1, (now - started) / duration);
-      drawBoard(board, state, policy, { from, slip, progress }, facing, themes[themeIndex], lastMove);
-      if (progress < 1) frame = window.requestAnimationFrame(tick);
+      paint({ from, slip, progress });
+      frame = progress < 1 ? window.requestAnimationFrame(tick) : 0;
     }
     frame = window.requestAnimationFrame(tick);
   }
@@ -168,9 +209,13 @@ const arrowAngles = [-90, 0, 90, 180];
     document.querySelector('#steps')!.textContent = `${steps} / ${episodeLimit}`;
     document.querySelector('#reward')!.textContent = String(reward);
     status.textContent = message;
-    moves.forEach(button => { button.disabled = ended || timer !== undefined; });
-    run.disabled = policy === null || timer !== undefined;
-    trainButton.disabled = timer !== undefined;
+    updateControls();
+  }
+
+  function updateControls() {
+    moves.forEach(button => { button.disabled = !art || ended || timer !== undefined; });
+    run.disabled = !art || policy === null || timer !== undefined;
+    trainButton.disabled = !art || timer !== undefined;
   }
 
   function reset() {
@@ -186,9 +231,9 @@ const arrowAngles = [-90, 0, 90, 180];
   }
 
   function move(action: number) {
-    if (ended) return;
+    if (!art || ended) return;
     const from = state;
-    const result = transition(state, action, Number(slider.value) / 100);
+    const result = transition(theme.terrain, state, action, Number(slider.value) / 100);
     lastMove = { from, to: result.next, action, actual: result.actual };
     const stationary = result.next === state;
     state = result.next;
@@ -203,8 +248,8 @@ const arrowAngles = [-90, 0, 90, 180];
     let message = directions[action] + (action !== result.actual
       ? ` → slipped ${directions[result.actual].toLowerCase()}.` : '.');
     if (stationary) message += ' Board edge, state unchanged.';
-    if (tile(state) === 'goal') message += ' Beacon reached!';
-    else if (tile(state) === 'pit') message += ' Fell into a pit.';
+    if (tile(theme.terrain, state) === 'goal') message += ' Beacon reached!';
+    else if (tile(theme.terrain, state) === 'pit') message += ' Fell into a pit.';
     else if (ended) message += ' Time limit reached.';
     render(message, from, action !== result.actual, result.actual);
   }
@@ -219,7 +264,7 @@ const arrowAngles = [-90, 0, 90, 180];
   });
 
   trainButton.addEventListener('click', () => {
-    policy = train(Number(slider.value) / 100).map(greedyActions);
+    policy = train(theme.terrain, Number(slider.value) / 100).map(greedyActions);
     agentStatus.textContent = 'Trained on 2,000 episodes. Arrows show the greedy actions, including ties.';
     reset();
   });
@@ -246,6 +291,7 @@ const arrowAngles = [-90, 0, 90, 180];
     move(action);
   });
 
+  void loadScene(theme);
   reset();
 </script>
 
@@ -258,7 +304,7 @@ const arrowAngles = [-90, 0, 90, 180];
     background: #141124;
     font: 1rem/1.5 system-ui, sans-serif;
   }
-  main { max-width: 78rem; margin: auto; padding: clamp(1rem, 3.5vw, 3rem); }
+  main { max-width: 98rem; margin: auto; padding: clamp(1rem, 3.5vw, 3rem); }
   header { margin-bottom: 1.6rem; }
   .theme-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; margin-top: 1rem; }
   .theme-picker label { color: #ffd28a; font-weight: 650; }
@@ -271,7 +317,22 @@ const arrowAngles = [-90, 0, 90, 180];
     font: inherit;
   }
   #theme-description { color: #decff5; font-size: .85rem; }
+  .telemetry-toggle { display: flex; align-items: center; gap: .35rem; margin-left: auto; }
+  .telemetry-toggle input { accent-color: #e6b2fc; }
+  .stage { position: relative; }
+  #art-status:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #171126ed;
+    color: #ffe0ac;
+    margin: 0;
+  }
   #telemetry-key:not([hidden]) {
+    position: absolute;
+    inset: auto 0 0;
+    background: #120d20e0;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -285,10 +346,10 @@ const arrowAngles = [-90, 0, 90, 180];
   .back { color: #e1c9ff; text-underline-offset: .2em; }
   h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; margin: .55rem 0; letter-spacing: -.045em; }
   p { margin: 0; color: #d3cbe5; }
-  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 19.5rem; gap: 1rem; align-items: start; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 1rem; align-items: start; }
   .arena {
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 44%, var(--arena-from), var(--arena-to) 75%);
+    background: #1d152c;
     border: 1px solid #413552;
     border-radius: 1rem;
   }
@@ -306,11 +367,11 @@ const arrowAngles = [-90, 0, 90, 180];
   }
   .legend li { display: flex; gap: .35rem; align-items: center; }
   .legend i { width: .8rem; height: .8rem; border: 1px solid #9586ac; border-radius: .15rem; }
-  .legend .start { border: 2px dashed var(--mark); }
-  .legend .safe { background: var(--safe); }
-  .legend .ice { background: var(--ice); }
-  .legend .pit { background: var(--pit); }
-  .legend .goal { background: var(--mark); border-color: var(--mark); }
+  .legend .start { border: 2px dashed #ffc469; }
+  .legend .safe { background: #756571; }
+  .legend .ice { background: #9f74d8; }
+  .legend .pit { background: #170e19; }
+  .legend .goal { background: #ffc469; border-color: #ffc469; }
   .controls { border: 1px solid #413552; border-radius: 1rem; background: #1e182e; }
   .controls section { padding: .85rem 1rem; }
   .controls section + section { border-top: 1px solid #413552; }
