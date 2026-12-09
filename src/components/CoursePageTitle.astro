@@ -1,19 +1,18 @@
 ---
-import { Image } from 'astro:assets';
 import Default from '@astrojs/starlight/components/PageTitle.astro';
-import banner from '../../images/banners/rl.webp';
+import banner from '../../images/banners/rl.webp?url';
 
 const { slug } = Astro.locals.starlightRoute;
 ---
 
 <Default />
 {slug === 'course' && (
-  <Image
+  <img
     class="course-banner"
     src={banner}
     alt="Research drones above Toulon Bay at dusk."
-    widths={[480, 900, 1400, banner.width]}
-    sizes="(max-width: 50rem) 100vw, 58rem"
+    width="2800"
+    height="934"
     loading="eager"
     fetchpriority="high"
   />
