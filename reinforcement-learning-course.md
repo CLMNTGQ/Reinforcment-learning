@@ -130,7 +130,7 @@ By the end of this chapter, you should be able to identify the agent's feedback,
 
 The **agent** makes choices. The **environment** produces the consequences. A **policy** is a rule for choosing actions. A deterministic policy returns one action. A stochastic policy gives probabilities over possible actions.
 
-![Agent uses its policy; Environment; Recorded experience; Learning update](images/rl/schemas/agent-environment-loop.png)
+![The agent sends an action to the environment and receives a reward and the next observation. Recorded experience feeds the learning update, which updates the agent’s policy.](images/rl/schemas/agent-environment-loop.png)
 
 In a supervised table, an example may contain a correct label. Here, after pressing button 1, you learn its payout on this turn. The other buttons' payouts remain unobserved. Who chose the action therefore matters when you interpret the data.
 
@@ -438,7 +438,7 @@ $$
 
 At a terminal state the continuation value is zero. A **backup** uses possible next outcomes and their continuation values to update the current estimate.
 
-![State; First action; Second action; Certain outcome; Possible outcome 1; Possible outcome 2; Average using outcome probabilities; Compare or average action values](images/rl/schemas/bellman-expectation.png)
+![At Fork, taking three pays 3 for certain. Gambling pays 8 with probability 0.4 and −2 with probability 0.6, for an expected value of 2. The policy weights the two action values by 0.8 and 0.2, giving a state value of 2.8.](images/rl/schemas/bellman-expectation.png)
 
 ### Two different averages
 
@@ -1415,7 +1415,7 @@ The **online network** has weights $\theta$. The **target network** has a period
 | Every update can immediately change the next regression target | A separate target network copied at intervals | Targets may lag behind current estimates |
 | Only one action was tried in each transition | Gather the output for the recorded action in the loss | Shared hidden weights can still affect other outputs |
 
-![Collect a transition; Replay buffer; Sample a minibatch; Online values for recorded actions; Targets from rewards and frozen network; Regression loss; Update online weights](images/rl/schemas/dqn-training.png)
+![Store transitions in the replay buffer and sample a minibatch. Compare the online prediction for each recorded action with the target computed from its reward and the frozen target network. Use the squared error to update the online weights and periodically copy them to the target network.](images/rl/schemas/dqn-training.png)
 
 Replay and target networks were central to the DQN experiments of [Mnih et al., 2015](https://doi.org/10.1038/nature14236). Our small implementation keeps the mechanism visible on CPU. It uses coordinates and a multilayer perceptron.
 
@@ -1843,7 +1843,7 @@ $$
 
 The equality follows from the Bellman equation in Chapter 3. A single TD error still contains environmental noise. With an approximate critic, even its conditional mean can differ from the true advantage.
 
-![Current state; Actor selects an action; Reward and next state; Critic estimates current value; Critic estimates continuation; Compute TD error; Update value estimate; Update action probabilities](images/rl/schemas/actor-critic-update.png)
+![Use the observed reward and the critic’s current and next-state values to compute one TD error. That same error drives the critic’s value update and the actor’s action-probability update.](images/rl/schemas/actor-critic-update.png)
 
 ## 11.3 Worked Example — First Move, Immediate Feedback
 
