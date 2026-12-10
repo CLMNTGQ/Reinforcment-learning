@@ -130,14 +130,7 @@ By the end of this chapter, you should be able to identify the agent's feedback,
 
 The **agent** makes choices. The **environment** produces the consequences. A **policy** is a rule for choosing actions. A deterministic policy returns one action. A stochastic policy gives probabilities over possible actions.
 
-```mermaid
-flowchart LR
-    A["Agent uses its policy"] -->|Action| E["Environment"]
-    E -->|Reward and next observation| A
-    E --> H["Recorded experience"]
-    H --> U["Learning update"]
-    U --> A
-```
+![Agent uses its policy; Environment; Recorded experience; Learning update](images/rl/schemas/agent-environment-loop.png)
 
 In a supervised table, an example may contain a correct label. Here, after pressing button 1, you learn its payout on this turn. The other buttons' payouts remain unobserved. Who chose the action therefore matters when you interpret the data.
 
@@ -445,18 +438,7 @@ $$
 
 At a terminal state the continuation value is zero. A **backup** uses possible next outcomes and their continuation values to update the current estimate.
 
-```mermaid
-flowchart TD
-    S["State"] --> A["First action"]
-    S --> B["Second action"]
-    A --> C["Certain outcome"]
-    B --> D["Possible outcome 1"]
-    B --> E["Possible outcome 2"]
-    D --> F["Average using outcome probabilities"]
-    E --> F
-    C --> G["Compare or average action values"]
-    F --> G
-```
+![State; First action; Second action; Certain outcome; Possible outcome 1; Possible outcome 2; Average using outcome probabilities; Compare or average action values](images/rl/schemas/bellman-expectation.png)
 
 ### Two different averages
 
@@ -1433,17 +1415,7 @@ The **online network** has weights $\theta$. The **target network** has a period
 | Every update can immediately change the next regression target | A separate target network copied at intervals | Targets may lag behind current estimates |
 | Only one action was tried in each transition | Gather the output for the recorded action in the loss | Shared hidden weights can still affect other outputs |
 
-```mermaid
-flowchart TD
-    E["Collect a transition"] --> B["Replay buffer"]
-    B --> X["Sample a minibatch"]
-    X --> P["Online values for recorded actions"]
-    X --> T["Targets from rewards and frozen network"]
-    P --> L["Regression loss"]
-    T --> L
-    L --> U["Update online weights"]
-    U -->|Periodic copy| T
-```
+![Collect a transition; Replay buffer; Sample a minibatch; Online values for recorded actions; Targets from rewards and frozen network; Regression loss; Update online weights](images/rl/schemas/dqn-training.png)
 
 Replay and target networks were central to the DQN experiments of [Mnih et al., 2015](https://doi.org/10.1038/nature14236). Our small implementation keeps the mechanism visible on CPU. It uses coordinates and a multilayer perceptron.
 
@@ -1871,18 +1843,7 @@ $$
 
 The equality follows from the Bellman equation in Chapter 3. A single TD error still contains environmental noise. With an approximate critic, even its conditional mean can differ from the true advantage.
 
-```mermaid
-flowchart TD
-    S["Current state"] --> A["Actor selects an action"]
-    A --> E["Reward and next state"]
-    S --> V["Critic estimates current value"]
-    E --> W["Critic estimates continuation"]
-    E --> D["Compute TD error"]
-    W --> D
-    V --> D
-    D --> C["Update value estimate"]
-    D --> P["Update action probabilities"]
-```
+![Current state; Actor selects an action; Reward and next state; Critic estimates current value; Critic estimates continuation; Compute TD error; Update value estimate; Update action probabilities](images/rl/schemas/actor-critic-update.png)
 
 ## 11.3 Worked Example — First Move, Immediate Feedback
 
